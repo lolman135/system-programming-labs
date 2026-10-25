@@ -75,10 +75,14 @@ void Error_Handler(void);
 #define SD_CS_GPIO_Port GPIOB
 #define LDR_BR_Pin GPIO_PIN_1
 #define LDR_BR_GPIO_Port GPIOB
+#define DBG_TRIG_Pin GPIO_PIN_10
+#define DBG_TRIG_GPIO_Port GPIOB
 #define DEBUG_SWDIO_Pin GPIO_PIN_13
 #define DEBUG_SWDIO_GPIO_Port GPIOA
 #define DEBUG_SWCLK_Pin GPIO_PIN_14
 #define DEBUG_SWCLK_GPIO_Port GPIOA
+#define ADC_MARK_Pin GPIO_PIN_15
+#define ADC_MARK_GPIO_Port GPIOA
 
 /* USER CODE BEGIN Private defines */
 
