@@ -1,0 +1,52 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build toolchain image
+        run: make image
+
+      - name: Check layer dependencies
+        run: make check-deps
+
+      - name: Build firmware
+        run: make build
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: |
+            firmware/build/firmware.elf
+            firmware/build/firmware.hex
+            firmware/build/firmware.map
+
+  simulate:
+    runs-on: ubuntu-22.04
+    needs: build
+    env:
+      WOKWI_CLI_TOKEN: ${{ secrets.WOKWI_CLI_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: firmware/build
+
+      - name: Install wokwi-cli
+        if: env.WOKWI_CLI_TOKEN != ''
+        run: curl -L https://wokwi.com/ci/install.sh | sh && echo "$HOME/.wokwi/bin" >> "$GITHUB_PATH"
+        
+      - name: Self-test in simulator
+        if: env.WOKWI_CLI_TOKEN != ''
+        run: wokwi-cli --timeout 8000 --expect-text "SELFTEST END ok=12 warn=0 fail=0" .

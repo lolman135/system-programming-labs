@@ -1,0 +1,15 @@
+name: ldr lux response
+version: 1
+steps:
+  - wait-serial: "READY"
+  - set-control:
+      part-id: ldr_tl
+      name: lux
+      value: 2000
+  - set-control:
+      part-id: ldr_br
+      name: lux
+      value: 10
+  - delay: 300ms
+  - write-serial: "status\n"
+  - wait-serial: "tl=447 tr=1001 bl=1001 br=3413"
