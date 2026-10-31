@@ -1,0 +1,46 @@
+{
+  "name": "adc_ldr_sampling",
+  "command": "cap adc",
+  "purpose": "10 rounds of 4-channel conversions at 100 ms period, ADC_MARK high during each conversion",
+  "channels": {
+    "D0": {
+      "signal": "ADC_MARK",
+      "pin": "nucleo:PA15"
+    },
+    "D1": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": {
+    "mode": "level",
+    "pin": "D1",
+    "level": "high",
+    "signal": "TRIG (PB10)"
+  },
+  "timescale": "1 ns (event based VCD)",
+  "controls": [
+    {
+      "part-id": "ldr_tl",
+      "name": "lux",
+      "value": 2000
+    },
+    {
+      "part-id": "ldr_tr",
+      "name": "lux",
+      "value": 1000
+    },
+    {
+      "part-id": "ldr_bl",
+      "name": "lux",
+      "value": 100
+    },
+    {
+      "part-id": "ldr_br",
+      "name": "lux",
+      "value": 10
+    }
+  ],
+  "patch": {},
+  "exit_code": 0
+}
