@@ -1,0 +1,18 @@
+capture:    i2c_oled_nack-wrong-address
+command:    cap i2c-nack
+purpose:    deliberate anomaly: probe and write to 0x3D where no device answers
+samplerate: 10000000 Hz (Wokwi VCD has 1 ns events; timestamps divided by 100)
+t=0:        388.816125 ms of simulation time (TRIG rising edge)
+decoder:    I2C      sigrok-cli -I vcd -i <norm.vcd> -P i2c:scl=SCL:sda=SDA -A i2c=start:repeat-start:stop:ack:nack:address-read:address-write:data-read:data-write:warnings --protocol-decoder-samplenum
+columns:    start_us  duration_us  source  annotation
+
+    1531.800      0.000  I2C      Start
+    1541.800     70.000  I2C      Address write: 3D
+    1611.800     10.000  I2C      Write
+    1621.800     10.000  I2C      NACK
+    1636.800      0.000  I2C      Stop
+   22545.100      0.000  I2C      Start
+   22555.100     70.000  I2C      Address write: 3D
+   22625.100     10.000  I2C      Write
+   22635.100     10.000  I2C      NACK
+   22650.100      0.000  I2C      Stop

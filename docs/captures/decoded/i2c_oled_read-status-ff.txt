@@ -1,0 +1,29 @@
+capture:    i2c_oled_read-status-ff
+command:    cap i2c-read
+purpose:    anomaly: status read, address is ACKed but Wokwi SSD1306 never drives SDA, HAL returns OK with 0xFF
+samplerate: 10000000 Hz (Wokwi VCD has 1 ns events; timestamps divided by 100)
+t=0:        388.831875 ms of simulation time (TRIG rising edge)
+decoder:    I2C      sigrok-cli -I vcd -i <norm.vcd> -P i2c:scl=SCL:sda=SDA -A i2c=start:repeat-start:stop:ack:nack:address-read:address-write:data-read:data-write:warnings --protocol-decoder-samplenum
+columns:    start_us  duration_us  source  annotation
+
+    1527.000      0.000  I2C      Start
+    1537.000     70.000  I2C      Address read: 3C
+    1607.000     10.000  I2C      Read
+    1617.000     10.000  I2C      ACK
+    1627.000     80.000  I2C      Data read: FF
+    1707.000     10.000  I2C      NACK
+    1722.000      0.000  I2C      Stop
+    1741.800      0.000  I2C      Start
+    1751.800     70.000  I2C      Address write: 3C
+    1821.800     10.000  I2C      Write
+    1831.800     10.000  I2C      ACK
+    1843.600     80.000  I2C      Data write: 00
+    1923.600     10.000  I2C      ACK
+    1936.800     80.000  I2C      Data write: AF
+    2016.800     10.000  I2C      ACK
+    2031.800      0.000  I2C      Stop
+    2044.600      0.000  I2C      Start
+    2054.600     70.000  I2C      Address write: 3C
+    2124.600     10.000  I2C      Write
+    2134.600     10.000  I2C      ACK
+    2149.600      0.000  I2C      Stop

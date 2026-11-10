@@ -1,0 +1,33 @@
+capture:    pwm_servo_sweep
+command:    cap pwm
+purpose:    TIM3 CH1/CH2: AZ 0/90/180 deg and EL 0/45/90 deg, 50 ms each
+samplerate: 1000000 Hz (Wokwi VCD has 1 ns events; timestamps divided by 1000)
+t=0:        387.893300 ms of simulation time (TRIG rising edge)
+decoder:    PWM_AZ   sigrok-cli -I vcd -i <norm.vcd> -P pwm:data=PWM_AZ -A pwm=duty-cycle:period --protocol-decoder-samplenum
+decoder:    PWM_EL   sigrok-cli -I vcd -i <norm.vcd> -P pwm:data=PWM_EL -A pwm=duty-cycle:period --protocol-decoder-samplenum
+columns:    start_us  duration_us  source  annotation
+
+   16671.000  20000.000  PWM_AZ   5.000000%
+   16671.000  20000.000  PWM_AZ   20.0 ms
+   16671.000  20000.000  PWM_EL   5.000000%
+   16671.000  20000.000  PWM_EL   20.0 ms
+   36671.000  20000.000  PWM_AZ   5.000000%
+   36671.000  20000.000  PWM_AZ   20.0 ms
+   36671.000  20000.000  PWM_EL   5.000000%
+   36671.000  20000.000  PWM_EL   20.0 ms
+   56671.000  20000.000  PWM_AZ   7.500000%
+   56671.000  20000.000  PWM_AZ   20.0 ms
+   56671.000  20000.000  PWM_EL   6.250000%
+   56671.000  20000.000  PWM_EL   20.0 ms
+   76671.000  20000.000  PWM_AZ   7.500000%
+   76671.000  20000.000  PWM_AZ   20.0 ms
+   76671.000  20000.000  PWM_EL   6.250000%
+   76671.000  20000.000  PWM_EL   20.0 ms
+   96671.000  20000.000  PWM_AZ   7.500000%
+   96671.000  20000.000  PWM_AZ   20.0 ms
+   96671.000  20000.000  PWM_EL   6.250000%
+   96671.000  20000.000  PWM_EL   20.0 ms
+  116671.000  20000.000  PWM_AZ   10.000000%
+  116671.000  20000.000  PWM_AZ   20.0 ms
+  116671.000  20000.000  PWM_EL   7.500000%
+  116671.000  20000.000  PWM_EL   20.0 ms

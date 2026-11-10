@@ -7,7 +7,7 @@ DOCKER_RUN = docker run --rm -v "$(CURDIR)":/workspace -w /workspace \
              --user $$(id -u):$$(id -g) $(IMAGE)
 
 .DEFAULT_GOAL := build
-.PHONY: build clean image flash monitor selftest sim-test captures check-deps lint check-wokwi
+.PHONY: build clean image flash monitor selftest sim-test captures decode test check-deps lint check-wokwi
 
 image:
 	docker build -t $(IMAGE) docker/
@@ -17,6 +17,12 @@ build:
 
 clean:
 	$(DOCKER_RUN) make -C firmware -f build.mk clean
+
+test:
+	$(DOCKER_RUN) make -C tests -f host.mk all
+
+decode:
+	$(DOCKER_RUN) python3 tools/decode.py
 
 check-deps:
 	$(PYTHON) tools/check_deps.py firmware

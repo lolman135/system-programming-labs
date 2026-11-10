@@ -1,0 +1,39 @@
+capture:    spi_sd_init-identify
+command:    cap spi-init
+purpose:    SD SPI-mode init: 80 clocks, CMD0, CMD8, CMD55/ACMD41, CMD58, CMD9 (CSD), CMD10 (CID)
+samplerate: 100000000 Hz (Wokwi VCD has 1 ns events; timestamps divided by 10)
+t=0:        388.822375 ms of simulation time (TRIG rising edge)
+decoder:    MOSI     sigrok-cli -I vcd -i <norm.vcd> -P spi:clk=SCK:mosi=MOSI:miso=MISO:cs=CS:cpol=0:cpha=0 -A spi=mosi-transfer:warnings --protocol-decoder-samplenum
+decoder:    MISO     sigrok-cli -I vcd -i <norm.vcd> -P spi:clk=SCK:mosi=MOSI:miso=MISO:cs=CS:cpol=0:cpha=0 -A spi=miso-transfer --protocol-decoder-samplenum
+decoder:    SD       sigrok-cli -I vcd -i <norm.vcd> -P spi:clk=SCK:mosi=MOSI:miso=MISO:cs=CS:cpol=0:cpha=0,sdcard_spi -A sdcard_spi=cmd-reply --protocol-decoder-samplenum
+columns:    start_us  duration_us  source  annotation
+
+    2664.900    644.550  MOSI     40 00 00 00 00 95 FF FF
+    2664.900    644.550  MISO     FF FF FF FF FF FF FF 01
+    2846.150    194.340  SD       CMD0 (GO_IDLE_STATE): Reset the SD card
+    3234.350     21.340  SD       R1: 0x01
+    3427.800    970.420  MOSI     FF 48 00 00 01 AA 87 FF FF FF FF FF FF
+    3427.800    970.420  MISO     FF FF FF FF FF FF FF FF 01 00 00 01 AA
+    3725.520    194.360  SD       CMD8: 48 00 00 01 aa 87
+    4113.720     21.360  SD       R1: 0x01
+    4524.000    759.650  MOSI     FF 77 00 00 00 00 65 FF FF
+    4524.000    759.650  MISO     FF FF FF FF FF FF FF FF 01
+    4820.350    194.340  SD       CMD55 (APP_CMD): Next command is an application-specific command
+    5208.550     21.340  SD       R1: 0x01
+    5400.500    762.020  MOSI     FF 69 40 00 00 00 77 FF FF
+    5400.500    762.020  MISO     FF FF FF FF FF FF FF FF 00
+    5699.220    194.360  SD       ACMD41 (SD_SEND_OP_COND): Send HCS info and activate the card init process
+    6087.420     21.360  SD       R1: 0x00
+    6281.620    971.780  MOSI     FF 7A 00 00 00 00 FD FF FF FF FF FF FF
+    6281.620    971.780  MISO     FF FF FF FF FF FF FF FF 00 C0 FF 80 00
+    6580.700    194.340  SD       CMD58: 7a 00 00 00 00 fd
+    6968.900     21.340  SD       R1: 0x00
+    7374.250   1981.120  MOSI     FF 49 00 00 00 00 AF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+    7374.250   1981.120  MISO     FF FF FF FF FF FF FF FF 00 FE 40 0E 00 5A 5B 09 00 00 00 0F 40 80 0A 40 00 00 89 31
+    7672.920    194.360  SD       CMD9 (SEND_CSD): Ask card to send its card specific data (CSD)
+    7949.520    990.760  SD       CSD: [14, 0, 90, 91, 9, 0, 0, 0, 15, 64, 128, 10, 64, 0, 0, 137]
+    7949.520    -82.240  SD       CMD9 (SEND_CSD): Ask card to send its card specific data (CSD)  [x19]
+    9482.220   1979.900  MOSI     FF 4A 00 00 00 00 1B FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+    9482.220   1979.900  MISO     FF FF FF FF FF FF FF FF 00 FE 42 43 4D 57 4F 4B 57 49 10 FE CA FE CA 01 B9 00 52 A2
+    9781.000    194.340  SD       CMD10: 4a 00 00 00 00 1b
+   10169.200     21.340  SD       R1: 0x00
