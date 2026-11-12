@@ -21,6 +21,18 @@ jobs:
       - name: Build firmware
         run: make build
 
+      - name: Host unit tests with coverage
+        run: make test
+
+      - name: Decode logic analyzer captures
+        run: make decode && git diff --exit-code docs/captures/decoded
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: tests/build/coverage
+
       - name: Upload firmware
         uses: actions/upload-artifact@v4
         with:
