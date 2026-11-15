@@ -46,7 +46,7 @@ tests/sim/        сценарії Wokwi (make sim-test)
    ERROR App/Src/zz_violation.c:2: <stdio.h> is not an allowed standard header for layer App
    check-deps: 2 violation(s)
    ```
-2. **Хостові тести** (ЛР2, у роботі) збирають `Devices/` і `App/` звичайним `gcc` **без** шляхів до HAL і CMSIS. Якщо хтось обійде скрипт (наприклад, через `#include` з відносним шляхом), збірка тестів не знайде `stm32c0xx_hal.h` і впаде.
+2. **Хостові тести** (`make test`, [`testing.md`](testing.md)) збирають `Interfaces/`, `Devices/` і `App/Src/fmt.c` звичайним `gcc` **без** шляхів до HAL і CMSIS. Якщо хтось обійде скрипт (наприклад, через `#include` з відносним шляхом), збірка тестів не знайде `stm32c0xx_hal.h` і впаде.
 
 Граф залежностей, який зараз видає `check_deps.py`:
 ```text
@@ -110,6 +110,10 @@ Devices і App не містять жодного номера піна чи к�
 | CMSIS Core(M) | 5.6 (`cmsis_version.h` V5.0.5) | vendoring |
 | STM32CubeMX | 6.18.1 (DB.6.0.181) | `firmware.ioc` |
 | GNU Arm toolchain | gcc 10.3.1 (`15:10.3-2021.07-4`), binutils 2.38, newlib-nano 3.3.0 | `docker/Dockerfile`, apt-пакети з точними версіями |
+| Хостовий компілятор тестів | gcc 11 (`4:11.2.0-1ubuntu1`) | `docker/Dockerfile` |
+| sigrok | `sigrok-cli 0.7.2-1`, `libsigrokdecode4 0.5.3-2ubuntu1`, `libsigrok4 0.5.2-3build1` | `docker/Dockerfile` |
+| gcovr | `5.0-2` | `docker/Dockerfile` |
+| Тестовий фреймворк | немає: `assert.h` + макроси `tests/host/check.h` | у репозиторії |
 | Базовий образ | `ubuntu:22.04` | `docker/Dockerfile` |
 | Wokwi CLI | 0.28.0 | використовується локально та в CI (інсталятор Wokwi) |
 | Сторонні бібліотеки | немає | FatFs свідомо не підключено у ЛР2: SD працює сирими блоками |
