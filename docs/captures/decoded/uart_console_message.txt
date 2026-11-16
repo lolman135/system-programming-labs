@@ -1,0 +1,33 @@
+capture:    uart_console_message
+command:    cap uart
+purpose:    USART2 TX of a known string, RX shows the command typed by the scenario
+samplerate: 10000000 Hz (Wokwi VCD has 1 ns events; timestamps divided by 100)
+t=0:        388.083800 ms of simulation time (TRIG rising edge)
+decoder:    TX_PA2   sigrok-cli -I vcd -i <norm.vcd> -P uart:rx=TX:baudrate=115200:data_bits=8:parity=none:stop_bits=1.0:format=hex -A uart=rx-data:rx-warnings --protocol-decoder-samplenum
+decoder:    RX_PA3   sigrok-cli -I vcd -i <norm.vcd> -P uart:rx=RX:baudrate=115200:data_bits=8:parity=none:stop_bits=1.0:format=hex -A uart=rx-data:rx-warnings --protocol-decoder-samplenum
+columns:    start_us  duration_us  source  annotation
+
+      16.600     69.500  TX_PA2   E1
+    1281.300     69.500  TX_PA2   55
+    1374.200     69.500  TX_PA2   41
+    1467.100     69.500  TX_PA2   52
+    1560.000     69.500  TX_PA2   54
+    1652.900     69.500  TX_PA2   2D
+    1745.800     69.500  TX_PA2   43
+    1838.700     69.500  TX_PA2   41
+    1931.600     69.500  TX_PA2   50
+    2024.500     69.500  TX_PA2   20
+    2117.400     69.500  TX_PA2   55
+    2210.300     69.500  TX_PA2   20
+    2304.200     69.500  TX_PA2   30
+    2397.100     69.500  TX_PA2   31
+    2490.000     69.500  TX_PA2   32
+    2582.900     69.500  TX_PA2   33
+    2675.800     69.500  TX_PA2   34
+    2768.700     69.500  TX_PA2   35
+    2861.600     69.500  TX_PA2   36
+    2954.500     69.500  TX_PA2   37
+    3047.400     69.500  TX_PA2   38
+    3140.300     69.500  TX_PA2   39
+    3233.200     69.500  TX_PA2   0D
+    3327.400     69.500  TX_PA2   0A

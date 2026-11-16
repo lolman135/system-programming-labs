@@ -1,0 +1,82 @@
+capture:    i2c_oled_cmd-data-write
+command:    cap i2c
+purpose:    SSD1306 @0x3C: probe, 2-byte command 81 7F, window command, 16-byte GDDRAM data write
+samplerate: 10000000 Hz (Wokwi VCD has 1 ns events; timestamps divided by 100)
+t=0:        387.904975 ms of simulation time (TRIG rising edge)
+decoder:    I2C      sigrok-cli -I vcd -i <norm.vcd> -P i2c:scl=SCL:sda=SDA -A i2c=start:repeat-start:stop:ack:nack:address-read:address-write:data-read:data-write:warnings --protocol-decoder-samplenum
+columns:    start_us  duration_us  source  annotation
+
+    1444.700      0.000  I2C      Start
+    1454.700     70.000  I2C      Address write: 3C
+    1524.700     10.000  I2C      Write
+    1534.700     10.000  I2C      ACK
+    1549.700      0.000  I2C      Stop
+    1568.000      0.000  I2C      Start
+    1578.000     70.000  I2C      Address write: 3C
+    1648.000     10.000  I2C      Write
+    1658.000     10.000  I2C      ACK
+    1669.700     80.000  I2C      Data write: 00
+    1749.700     10.000  I2C      ACK
+    1763.000     80.000  I2C      Data write: 81
+    1843.000     10.000  I2C      ACK
+    1856.200     80.000  I2C      Data write: 7F
+    1936.200     10.000  I2C      ACK
+    1951.200      0.000  I2C      Stop
+    1965.000      0.000  I2C      Start
+    1975.000     70.000  I2C      Address write: 3C
+    2045.000     10.000  I2C      Write
+    2055.000     10.000  I2C      ACK
+    2066.800     80.000  I2C      Data write: 00
+    2146.800     10.000  I2C      ACK
+    2160.000     80.000  I2C      Data write: 21
+    2240.000     10.000  I2C      ACK
+    2253.300     80.000  I2C      Data write: 00
+    2333.300     10.000  I2C      ACK
+    2346.500     80.000  I2C      Data write: 0F
+    2426.500     10.000  I2C      ACK
+    2440.800     80.000  I2C      Data write: 22
+    2520.800     10.000  I2C      ACK
+    2534.000     80.000  I2C      Data write: 07
+    2614.000     10.000  I2C      ACK
+    2627.300     80.000  I2C      Data write: 07
+    2707.300     10.000  I2C      ACK
+    2722.300      0.000  I2C      Stop
+    2733.500      0.000  I2C      Start
+    2743.500     70.000  I2C      Address write: 3C
+    2813.500     10.000  I2C      Write
+    2823.500     10.000  I2C      ACK
+    2835.300     80.000  I2C      Data write: 40
+    2915.300     10.000  I2C      ACK
+    2928.500     80.000  I2C      Data write: 01
+    3008.500     10.000  I2C      ACK
+    3021.800     80.000  I2C      Data write: 02
+    3101.800     10.000  I2C      ACK
+    3115.000     80.000  I2C      Data write: 04
+    3195.000     10.000  I2C      ACK
+    3208.300     80.000  I2C      Data write: 08
+    3288.300     10.000  I2C      ACK
+    3301.500     80.000  I2C      Data write: 10
+    3381.500     10.000  I2C      ACK
+    3394.800     80.000  I2C      Data write: 20
+    3474.800     10.000  I2C      ACK
+    3489.000     80.000  I2C      Data write: 40
+    3569.000     10.000  I2C      ACK
+    3582.300     80.000  I2C      Data write: 80
+    3662.300     10.000  I2C      ACK
+    3675.500     80.000  I2C      Data write: 01
+    3755.500     10.000  I2C      ACK
+    3768.800     80.000  I2C      Data write: 02
+    3848.800     10.000  I2C      ACK
+    3862.000     80.000  I2C      Data write: 04
+    3942.000     10.000  I2C      ACK
+    3955.300     80.000  I2C      Data write: 08
+    4035.300     10.000  I2C      ACK
+    4048.500     80.000  I2C      Data write: 10
+    4128.500     10.000  I2C      ACK
+    4141.800     80.000  I2C      Data write: 20
+    4221.800     10.000  I2C      ACK
+    4235.000     80.000  I2C      Data write: 40
+    4315.000     10.000  I2C      ACK
+    4328.300     80.000  I2C      Data write: 80
+    4408.300     10.000  I2C      ACK
+    4423.300      0.000  I2C      Stop

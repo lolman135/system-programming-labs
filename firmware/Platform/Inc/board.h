@@ -1,0 +1,48 @@
+#ifndef BOARD_H
+#define BOARD_H
+
+#include "main.h"
+#include "adc.h"
+#include "i2c.h"
+#include "spi.h"
+#include "tim.h"
+#include "usart.h"
+
+#define BOARD_I2C (&hi2c1)
+#define BOARD_SPI (&hspi1)
+#define BOARD_ADC (&hadc1)
+#define BOARD_PWM_TIM (&htim3)
+#define BOARD_UART (&huart2)
+
+#define BOARD_PWM_AZ_CHANNEL TIM_CHANNEL_1
+#define BOARD_PWM_EL_CHANNEL TIM_CHANNEL_2
+#define BOARD_PWM_CH_AZ 0u
+#define BOARD_PWM_CH_EL 1u
+
+#define BOARD_LDR_TL_CHANNEL ADC_CHANNEL_0
+#define BOARD_LDR_TR_CHANNEL ADC_CHANNEL_1
+#define BOARD_LDR_BL_CHANNEL ADC_CHANNEL_4
+#define BOARD_LDR_BR_CHANNEL ADC_CHANNEL_18
+
+#define BOARD_SD_CS_PORT SD_CS_GPIO_Port
+#define BOARD_SD_CS_PIN SD_CS_Pin
+#define BOARD_LED_PORT LD4_GPIO_Port
+#define BOARD_LED_PIN LD4_Pin
+#define BOARD_TRIG_PORT DBG_TRIG_GPIO_Port
+#define BOARD_TRIG_PIN DBG_TRIG_Pin
+#define BOARD_ADC_MARK_PORT ADC_MARK_GPIO_Port
+#define BOARD_ADC_MARK_PIN ADC_MARK_Pin
+#define BOARD_BUTTON_PORT B1_GPIO_Port
+#define BOARD_BUTTON_PIN B1_Pin
+#define BOARD_BUTTON_ACTIVE GPIO_PIN_RESET
+
+#define BOARD_ADC_VREF_MV 3300u
+#define BOARD_ADC_FULL_SCALE 4095u
+#define BOARD_ADC_TIMEOUT_MS 10u
+#define BOARD_I2C_TIMEOUT_MS 20u
+#define BOARD_I2C_MAX_WRITE 32u
+#define BOARD_SPI_TIMEOUT_MS 100u
+#define BOARD_UART_TIMEOUT_MS 100u
+#define BOARD_UART_RX_RING 128u
+
+#endif

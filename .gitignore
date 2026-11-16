@@ -36,4 +36,8 @@ Drivers/CMSIS/Documentation/
 
 # Custom
 *.vcd
-wokvi.vcd
+!docs/captures/*.vcd
+!docs/captures/*.log
+.capture-diagram.json
+.diagram.*.tmp.json
+tests/build/

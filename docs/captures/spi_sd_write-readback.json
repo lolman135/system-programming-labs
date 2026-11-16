@@ -1,0 +1,37 @@
+{
+  "name": "spi_sd_write-readback",
+  "command": "cap spi-rw",
+  "purpose": "CMD24 single block write with data token, data response and busy, CMD13 status, CMD17 read-back",
+  "channels": {
+    "D0": {
+      "signal": "SCK",
+      "pin": "nucleo:PB3"
+    },
+    "D1": {
+      "signal": "MOSI",
+      "pin": "nucleo:PB5"
+    },
+    "D2": {
+      "signal": "MISO",
+      "pin": "nucleo:PB4"
+    },
+    "D3": {
+      "signal": "CS",
+      "pin": "nucleo:D10"
+    },
+    "D4": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": {
+    "mode": "level",
+    "pin": "D4",
+    "level": "high",
+    "signal": "TRIG (PB10)"
+  },
+  "timescale": "1 ns (event based VCD)",
+  "controls": [],
+  "patch": {},
+  "exit_code": 0
+}

@@ -1,0 +1,29 @@
+{
+  "name": "pwm_servo_sweep",
+  "command": "cap pwm",
+  "purpose": "TIM3 CH1/CH2: AZ 0/90/180 deg and EL 0/45/90 deg, 50 ms each",
+  "channels": {
+    "D0": {
+      "signal": "PWM_AZ",
+      "pin": "nucleo:PA6"
+    },
+    "D1": {
+      "signal": "PWM_EL",
+      "pin": "nucleo:PA7"
+    },
+    "D2": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": {
+    "mode": "level",
+    "pin": "D2",
+    "level": "high",
+    "signal": "TRIG (PB10)"
+  },
+  "timescale": "1 ns (event based VCD)",
+  "controls": [],
+  "patch": {},
+  "exit_code": 0
+}
