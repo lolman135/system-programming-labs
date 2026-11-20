@@ -7,7 +7,8 @@
 #include "hw_pwm.h"
 #include "hw_sys.h"
 
-#define APP_FW_NAME "heliostat-lr2"
+#define APP_FW_NAME "heliostat-lr3"
+
 
 typedef struct
 {

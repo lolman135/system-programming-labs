@@ -75,7 +75,7 @@ typedef enum
 } fake_sd_kind_t;
 
 #define FAKE_SD_LOG 96u
-#define FAKE_SD_BLOCKS 4u
+#define FAKE_SD_BLOCKS 16u
 #define FAKE_SD_NO_CMD 0xFFu
 
 typedef struct
@@ -96,6 +96,7 @@ typedef struct
   hw_status_t xfer_status;
   size_t xfer_fail_min_len;
   bool miso_low;
+  bool blank;
   uint8_t csd[16];
   uint8_t cid[16];
 

@@ -72,6 +72,7 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
+  platform_stack_paint();
 
   /* USER CODE END 1 */
 

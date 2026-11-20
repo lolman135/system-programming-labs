@@ -7,7 +7,7 @@ DOCKER_RUN = docker run --rm -v "$(CURDIR)":/workspace -w /workspace \
              --user $$(id -u):$$(id -g) $(IMAGE)
 
 .DEFAULT_GOAL := build
-.PHONY: build clean image flash monitor selftest sim-test captures decode test check-deps lint check-wokwi
+.PHONY: build clean image flash monitor selftest sim-test decode test check-deps lint check-wokwi scenarios metrics mem
 
 image:
 	docker build -t $(IMAGE) docker/
@@ -39,8 +39,14 @@ selftest: build check-wokwi
 sim-test: build check-wokwi
 	@for s in tests/sim/*.yaml; do echo "== $$s"; $(WOKWI_CLI) --quiet --timeout 20000 --scenario $$s . >/dev/null || exit 1; done; echo "sim-test: all scenarios passed"
 
-captures: build check-wokwi
-	$(PYTHON) tools/captures.py
+scenarios: build check-wokwi
+	$(PYTHON) tools/scenarios.py $(S)
+
+metrics:
+	$(DOCKER_RUN) python3 tools/metrics.py
+
+mem: build
+	$(DOCKER_RUN) sh -c 'make -C firmware -f build.mk BUILD_DIR=build-mem LTO= EXTRA_CFLAGS=-fstack-usage objects >/dev/null && python3 tools/mem.py'
 
 monitor: check-wokwi
 	$(WOKWI_CLI) --interactive --timeout $(SIM_TIMEOUT) .

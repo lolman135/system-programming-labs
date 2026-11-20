@@ -53,8 +53,12 @@ OWN_SRC := \
 
 ASM_SRC := startup_stm32c031xx.s
 
+FW_INPUTS := $(sort $(CUBE_SRC) $(OWN_SRC) $(wildcard */Inc/*.h) $(ASM_SRC))
+FW_SRC := $(shell cat $(FW_INPUTS) | sha1sum | cut -c1-8)
+EXTRA_CFLAGS ?=
+
 BASE_CFLAGS := $(MCU) $(DEFS) $(VENDOR_INC) $(OWN_INC) $(OPT) $(LTO) -g -std=gnu11 \
-  -ffunction-sections -fdata-sections -MMD -MP
+  -ffunction-sections -fdata-sections -MMD -MP $(EXTRA_CFLAGS)
 WARN_STRICT := -Wall -Wextra -Werror
 WARN_VENDOR := -Wall -Wextra -Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers
 
@@ -69,8 +73,9 @@ STRICT_OBJ := $(call obj,$(CUBE_SRC) $(OWN_SRC))
 ASM_OBJ := $(call obj,$(ASM_SRC))
 OBJECTS := $(VENDOR_OBJ) $(STRICT_OBJ) $(ASM_OBJ)
 
-.PHONY: all clean
+.PHONY: all clean objects
 all: $(BUILD_DIR)/$(TARGET).elf $(BUILD_DIR)/$(TARGET).hex $(BUILD_DIR)/$(TARGET).bin
+objects: $(OBJECTS)
 
 $(VENDOR_OBJ): $(BUILD_DIR)/%.o: %.c build.mk
 	@mkdir -p $(dir $@)
@@ -81,6 +86,9 @@ $(STRICT_OBJ): $(BUILD_DIR)/%.o: %.c build.mk
 	@mkdir -p $(dir $@)
 	@echo "CC  $<"
 	$(Q)$(CC) -c $(BASE_CFLAGS) $(WARN_STRICT) $< -o $@
+
+$(BUILD_DIR)/App/Src/app.o: BASE_CFLAGS += -DAPP_FW_SRC=\"$(FW_SRC)\"
+$(BUILD_DIR)/App/Src/app.o: $(FW_INPUTS)
 
 $(ASM_OBJ): $(BUILD_DIR)/%.o: %.s build.mk
 	@mkdir -p $(dir $@)
