@@ -1,0 +1,89 @@
+
+BOOT fw=heliostat-lr3 src=59a85c56
+SELFTEST BEGIN fw=heliostat-lr3 sysclk_hz=48000000
+ST uart     USART2    OK   baud=115200 frame=8N1
+ST led      GPIO_PA5  OK   set1=1 set0=0
+ST button   GPIO_PC13 OK   pressed=0
+ST pwm      TIM3      OK   start=OK period_us=20000 freq_hz=50
+ST servo_az TIM3_CH1  OK   range=0..180 test_deg=180 test_us=2000 reject_deg=181:ERANGE park_deg=90 park_us=1500
+ST servo_el TIM3_CH2  OK   range=0..90 test_deg=90 test_us=1500 reject_deg=91:ERANGE park_deg=0 park_us=1000
+ST ldr_tl   ADC1_IN0  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_tr   ADC1_IN1  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_bl   ADC1_IN4  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_br   ADC1_IN18 OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST oled     I2C1      OK   addr=0x3C probe=OK neighbour=0x3D:NACK clock_hz=103896 init_bytes=25 init=OK flush=OK
+ST sd       SPI1      OK   type=SDHC r7=000001AA ocr=0xC0FF8000 blocks=16384 mb=8 cid=OK mid=0x42 oid=CM pnm=WOKWI psn=0xFECAFECA clock_hz=12000000 rw_lba=16383 rw=OK mismatch=0 crc_err=0
+SELFTEST END ok=12 warn=0 fail=0
+INIT journal=OK lba=4097 off=0 cal=EID k=1024,1024,1024,1024
+READY t_ms=617
+OK stats reset t_ms=620
+OK fault=oled t_ms=1627
+ERR oled lost status=NACK
+STATUS t_ms=7628 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=NACK sd=OK log=1 fault=1
+OK fault=off t_ms=7643
+OK oled back
+STATUS t_ms=13645 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=2 fault=0
+OK fault=sd t_ms=13660
+ERR log fill n=0 status=TIMEOUT ms=3
+ERR sd lost status=TIMEOUT
+STATUS t_ms=24669 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=TIMEOUT log=2 fault=2
+OK fault=off t_ms=24684
+OK sd back lba=4097
+STATUS t_ms=35686 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=1 fault=0
+OK log fill n=3 status=OK ms=74
+STATS BEGIN t_ms=35778 fw=heliostat-lr3 src=59a85c56
+STAT name=loop n=180087 min_us=174 avg_us=194 max_us=255501
+STAT name=cli n=14 min_us=29 avg_us=4779 max_us=24778
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=349 min_us=5526 avg_us=5527 max_us=5572
+STAT name=oled n=51 min_us=3647 avg_us=15451 max_us=115245
+STAT name=journal n=4 min_us=6052 avg_us=19942 max_us=24638
+STAT name=stream n=0 min_us=0 avg_us=0 max_us=0
+STAT name=retry n=3 min_us=143 avg_us=123813 max_us=255231
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=11 min_us=89 avg_us=5071 max_us=12578
+STAT name=uart_tx n=19 min_us=1252 avg_us=4046 max_us=7372
+JITTER name=sense period_us=100000 n=349 min_us=-46145 max_us=163566 missed=1 hist=272,69,0,6,1
+JITTER name=oled period_us=500000 n=51 min_us=-641 max_us=9625124 missed=19 hist=31,17,0,0,2
+JITTER name=journal period_us=10000000 n=3 min_us=-76 max_us=5645 missed=0 hist=1,0,1,0,0
+OVERHEAD now_cyc=548 probe_pulse=1147 spin1000=84720 unit=cyc cyc_per_us=48
+LOAD last_pm=79 max_pm=286 windows=34
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=0 log_err=0 evt_lost=0
+STATS ENDEVT BEGIN n=36 lost=0
+EVT t_us=2620 name=boot arg=0
+EVT t_us=618056 name=ready arg=0
+EVT t_us=619804 name=cmd_rx arg=11
+EVT t_us=622747 name=cmd_done arg=0
+EVT t_us=748598 name=log_write arg=0
+EVT t_us=754178 name=first_ldr arg=0
+EVT t_us=1622774 name=cmd_rx arg=10
+EVT t_us=1629541 name=cmd_done arg=0
+EVT t_us=2126404 name=oled_lost arg=1
+EVT t_us=7628766 name=cmd_rx arg=6
+EVT t_us=7643404 name=cmd_done arg=0
+EVT t_us=7631407 name=cmd_rx arg=9
+EVT t_us=7646279 name=cmd_done arg=0
+EVT t_us=10641592 name=log_write arg=0
+EVT t_us=12240697 name=oled_back arg=0
+EVT t_us=13645598 name=cmd_rx arg=6
+EVT t_us=13660275 name=cmd_done arg=0
+EVT t_us=13648294 name=cmd_rx arg=8
+EVT t_us=13663137 name=cmd_done arg=0
+EVT t_us=13662694 name=cmd_rx arg=10
+EVT t_us=13670495 name=cmd_done arg=0
+EVT t_us=20625843 name=log_fail arg=2
+EVT t_us=20625897 name=sd_lost arg=2
+EVT t_us=24668988 name=cmd_rx arg=6
+EVT t_us=24684121 name=cmd_done arg=0
+EVT t_us=24671732 name=cmd_rx arg=9
+EVT t_us=24687105 name=cmd_done arg=0
+EVT t_us=30878210 name=sd_back arg=0
+EVT t_us=30928257 name=log_write arg=0
+EVT t_us=35686435 name=cmd_rx arg=6
+EVT t_us=35701040 name=cmd_done arg=0
+EVT t_us=35689231 name=cmd_rx arg=10
+EVT t_us=35778417 name=cmd_done arg=0
+EVT t_us=35776977 name=cmd_rx arg=5
+EVT t_us=35907611 name=cmd_done arg=0
+EVT t_us=35927846 name=cmd_rx arg=3
+EVT ENDMEM stack_used=1128 stack_area=7464 stack_free=6336 ctx=3848 heap=0
