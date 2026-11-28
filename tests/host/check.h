@@ -73,5 +73,8 @@ void suite_servo(void);
 void suite_sd_util(void);
 void suite_sd_proto(void);
 void suite_ssd1306(void);
+void suite_perf(void);
+void suite_track(void);
+void suite_journal(void);
 
 #endif

@@ -31,7 +31,7 @@ static void count(tally_t *t, res_t r)
     t->fail++;
 }
 
-static void head(const app_ctx_t *c, tally_t *t, const char *dev, const char *iface, res_t r)
+static void head(app_ctx_t *c, tally_t *t, const char *dev, const char *iface, res_t r)
 {
   count(t, r);
   app_out(c, "ST %-8s %-9s %-4s", dev, iface, res_str(r));
@@ -119,7 +119,7 @@ static void st_oled(app_ctx_t *c, tally_t *t)
     return;
   }
   hw_status_t init = ssd1306_init(&c->oled);
-  ssd1306_text(&c->oled, 0, 0, "HELIOSTAT LR2");
+  ssd1306_text(&c->oled, 0, 0, "HELIOSTAT LR3");
   ssd1306_text(&c->oled, 0, 2, "SELFTEST");
   hw_status_t fl = init == HW_OK ? ssd1306_flush(&c->oled) : init;
   c->oled_st = fl;

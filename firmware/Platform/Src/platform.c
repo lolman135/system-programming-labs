@@ -37,15 +37,6 @@ static uint32_t i2c_clock_from_timing(uint32_t timing, uint32_t i2cclk)
   return ticks ? i2cclk / ticks : 0u;
 }
 
-static hw_status_t i2c_probe(void *ctx, uint8_t addr7)
-{
-  I2C_HandleTypeDef *h = ctx;
-  HAL_StatusTypeDef st = HAL_I2C_IsDeviceReady(h, (uint16_t)(addr7 << 1), 1, BOARD_I2C_TIMEOUT_MS);
-  if (st == HAL_ERROR || st == HAL_BUSY)
-    return HW_NACK;
-  return map_hal(st, h->ErrorCode, HAL_I2C_ERROR_AF);
-}
-
 static hw_status_t i2c_wait_flag(I2C_TypeDef *i2c, uint32_t flag, uint32_t start)
 {
   while ((i2c->ISR & flag) == 0u)
@@ -66,35 +57,53 @@ static void i2c_flush_txdr(I2C_TypeDef *i2c)
     i2c->ISR = I2C_ISR_TXE;
 }
 
-static hw_status_t i2c_write_raw(I2C_TypeDef *i2c, uint8_t addr7, uint8_t first, const uint8_t *data, size_t len)
+static hw_status_t i2c_begin(I2C_TypeDef *i2c, uint32_t cr2, uint32_t start)
 {
-  uint32_t start = HAL_GetTick();
   while ((i2c->ISR & I2C_ISR_BUSY) != 0u)
     if (HAL_GetTick() - start > BOARD_I2C_TIMEOUT_MS)
       return HW_TIMEOUT;
   i2c->ICR = I2C_ICR_STOPCF | I2C_ICR_NACKCF;
   i2c_flush_txdr(i2c);
-  i2c->CR2 = ((uint32_t)addr7 << 1) | ((uint32_t)(len + 1u) << I2C_CR2_NBYTES_Pos) | I2C_CR2_AUTOEND | I2C_CR2_START;
-  hw_status_t st = HW_OK;
-  for (size_t i = 0; i <= len && st == HW_OK; i++)
-  {
-    st = i2c_wait_flag(i2c, I2C_ISR_TXIS, start);
-    if (st != HW_OK)
-      break;
-    i2c->TXDR = i == 0u ? first : data[i - 1u];
-    while ((i2c->ISR & (I2C_ISR_TXIS | I2C_ISR_NACKF | I2C_ISR_STOPF)) == I2C_ISR_TXIS)
-      if (HAL_GetTick() - start > BOARD_I2C_TIMEOUT_MS)
-        return HW_TIMEOUT;
-  }
+  i2c->CR2 = cr2 | I2C_CR2_AUTOEND | I2C_CR2_START;
+  return HW_OK;
+}
+
+static hw_status_t i2c_end(I2C_TypeDef *i2c, hw_status_t st, uint32_t start)
+{
   hw_status_t stop = i2c_wait_flag(i2c, I2C_ISR_STOPF, start);
   if (st == HW_OK && stop == HW_OK && (i2c->ISR & I2C_ISR_NACKF) != 0u)
     st = HW_NACK;
   i2c->ICR = I2C_ICR_STOPCF | I2C_ICR_NACKCF;
   i2c_flush_txdr(i2c);
   i2c->CR2 = 0;
-  if (st == HW_OK)
-    st = stop;
-  return st;
+  return st == HW_OK ? stop : st;
+}
+
+static hw_status_t i2c_write_raw(I2C_TypeDef *i2c, uint8_t addr7, int first, const uint8_t *data, size_t len)
+{
+  uint32_t start = HAL_GetTick();
+  size_t lead = first >= 0 ? 1u : 0u;
+  size_t total = len + lead;
+  hw_status_t st = i2c_begin(i2c, ((uint32_t)addr7 << 1) | ((uint32_t)total << I2C_CR2_NBYTES_Pos), start);
+  if (st != HW_OK)
+    return st;
+  for (size_t i = 0; i < total && st == HW_OK; i++)
+  {
+    st = i2c_wait_flag(i2c, I2C_ISR_TXIS, start);
+    if (st != HW_OK)
+      break;
+    i2c->TXDR = i < lead ? (uint8_t)first : data[i - lead];
+    while ((i2c->ISR & (I2C_ISR_TXIS | I2C_ISR_NACKF | I2C_ISR_STOPF)) == I2C_ISR_TXIS)
+      if (HAL_GetTick() - start > BOARD_I2C_TIMEOUT_MS)
+        return HW_TIMEOUT;
+  }
+  return i2c_end(i2c, st, start);
+}
+
+static hw_status_t i2c_probe(void *ctx, uint8_t addr7)
+{
+  I2C_HandleTypeDef *h = ctx;
+  return i2c_write_raw(h->Instance, addr7, -1, NULL, 0);
 }
 
 static hw_status_t i2c_write_reg(void *ctx, uint8_t addr7, uint8_t reg, const uint8_t *data, size_t len)
@@ -107,9 +116,20 @@ static hw_status_t i2c_write_reg(void *ctx, uint8_t addr7, uint8_t reg, const ui
 
 static hw_status_t i2c_read(void *ctx, uint8_t addr7, uint8_t *data, size_t len)
 {
-  I2C_HandleTypeDef *h = ctx;
-  HAL_StatusTypeDef st = HAL_I2C_Master_Receive(h, (uint16_t)(addr7 << 1), data, (uint16_t)len, BOARD_I2C_TIMEOUT_MS);
-  return map_hal(st, h->ErrorCode, HAL_I2C_ERROR_AF);
+  I2C_TypeDef *i2c = ((I2C_HandleTypeDef *)ctx)->Instance;
+  if (data == NULL || len == 0u || len > 255u)
+    return HW_EINVAL;
+  uint32_t start = HAL_GetTick();
+  hw_status_t st = i2c_begin(i2c, ((uint32_t)addr7 << 1) | I2C_CR2_RD_WRN | ((uint32_t)len << I2C_CR2_NBYTES_Pos), start);
+  if (st != HW_OK)
+    return st;
+  for (size_t i = 0; i < len && st == HW_OK; i++)
+  {
+    st = i2c_wait_flag(i2c, I2C_ISR_RXNE, start);
+    if (st == HW_OK)
+      data[i] = (uint8_t)i2c->RXDR;
+  }
+  return i2c_end(i2c, st, start);
 }
 
 static bus_i2c_t i2c_bus = {
@@ -262,15 +282,58 @@ static uint32_t time_now_ms(void *ctx)
   return HAL_GetTick();
 }
 
+static void tick_sample(uint32_t *ms, uint32_t *elapsed)
+{
+  uint32_t t;
+  uint32_t val;
+  uint32_t pend;
+  do
+  {
+    t = uwTick;
+    val = SysTick->VAL;
+    pend = SCB->ICSR & SCB_ICSR_PENDSTSET_Msk;
+  } while (t != uwTick);
+  uint32_t load = SysTick->LOAD;
+  if (pend != 0u && val > (load >> 1))
+    t++;
+  *ms = t;
+  *elapsed = load - val;
+}
+
+static uint32_t cyc_now(void)
+{
+  uint32_t ms;
+  uint32_t el;
+  tick_sample(&ms, &el);
+  return ms * (SysTick->LOAD + 1u) + el;
+}
+
+static uint32_t time_now_cyc(void *ctx)
+{
+  (void)ctx;
+  return cyc_now();
+}
+
+static uint32_t time_now_us(void *ctx)
+{
+  (void)ctx;
+  uint32_t ms;
+  uint32_t el;
+  tick_sample(&ms, &el);
+  return ms * 1000u + el / ((SysTick->LOAD + 1u) / 1000u);
+}
+
 static void time_delay_ms(void *ctx, uint32_t ms)
 {
   (void)ctx;
   HAL_Delay(ms);
 }
 
-static const hw_time_t time_dev = {
+static hw_time_t time_dev = {
   .ctx = NULL,
   .now_ms = time_now_ms,
+  .now_us = time_now_us,
+  .now_cyc = time_now_cyc,
   .delay_ms = time_delay_ms,
 };
 
@@ -282,35 +345,42 @@ static void console_write(void *ctx, const char *s, size_t len)
 static volatile uint8_t rx_ring[BOARD_UART_RX_RING];
 static volatile uint16_t rx_head;
 static volatile uint16_t rx_tail;
-static volatile uint32_t rx_dropped;
-static uint8_t rx_byte;
+static volatile uint32_t eol_ring[BOARD_UART_EOL_RING];
+static volatile uint8_t eol_head;
+static volatile uint8_t eol_tail;
+static volatile uint32_t cnt[HW_CNT_COUNT];
 
-static void console_arm(UART_HandleTypeDef *h)
+void platform_uart_irq(void)
 {
-  (void)HAL_UART_Receive_IT(h, &rx_byte, 1);
-}
-
-void HAL_UART_RxCpltCallback(UART_HandleTypeDef *h)
-{
-  if (h != BOARD_UART)
+  USART_TypeDef *u = BOARD_UART->Instance;
+  uint32_t isr = u->ISR;
+  if ((isr & (USART_ISR_ORE | USART_ISR_FE | USART_ISR_NE | USART_ISR_PE)) != 0u)
+  {
+    u->ICR = USART_ICR_ORECF | USART_ICR_FECF | USART_ICR_NECF | USART_ICR_PECF;
+    if ((isr & USART_ISR_ORE) != 0u)
+      cnt[HW_CNT_RX_OVERRUN]++;
+  }
+  if ((isr & USART_ISR_RXNE_RXFNE) == 0u)
     return;
+  uint8_t b = (uint8_t)u->RDR;
   uint16_t next = (uint16_t)((rx_head + 1u) % BOARD_UART_RX_RING);
-  if (next != rx_tail)
+  if (next == rx_tail)
   {
-    rx_ring[rx_head] = rx_byte;
-    rx_head = next;
+    cnt[HW_CNT_RX_DROPPED]++;
+    return;
   }
-  else
+  rx_ring[rx_head] = b;
+  rx_head = next;
+  if (b != '\r' && b != '\n')
+    return;
+  uint8_t en = (uint8_t)((eol_head + 1u) % BOARD_UART_EOL_RING);
+  if (en == eol_tail)
   {
-    rx_dropped++;
+    cnt[HW_CNT_EOL_DROPPED]++;
+    return;
   }
-  console_arm(h);
-}
-
-void HAL_UART_ErrorCallback(UART_HandleTypeDef *h)
-{
-  if (h == BOARD_UART)
-    console_arm(h);
+  eol_ring[eol_head] = cyc_now();
+  eol_head = en;
 }
 
 static int console_getc(void *ctx)
@@ -323,11 +393,89 @@ static int console_getc(void *ctx)
   return c;
 }
 
+static bool console_eol_time(void *ctx, uint32_t *t_cyc)
+{
+  (void)ctx;
+  if (eol_tail == eol_head)
+    return false;
+  *t_cyc = eol_ring[eol_tail];
+  eol_tail = (uint8_t)((eol_tail + 1u) % BOARD_UART_EOL_RING);
+  return true;
+}
+
 static hw_console_t console_dev = {
   .ctx = BOARD_UART,
   .write = console_write,
   .getc = console_getc,
+  .eol_time = console_eol_time,
 };
+
+static volatile bool btn_pending;
+static volatile uint32_t btn_t;
+
+void HAL_GPIO_EXTI_Falling_Callback(uint16_t pin)
+{
+  if (pin != BOARD_BUTTON_PIN)
+    return;
+  cnt[HW_CNT_BTN_EDGES]++;
+  if (btn_pending)
+    return;
+  btn_t = cyc_now();
+  btn_pending = true;
+}
+
+static bool board_button_event(void *ctx, uint32_t *t_cyc)
+{
+  (void)ctx;
+  if (!btn_pending)
+    return false;
+  __disable_irq();
+  *t_cyc = btn_t;
+  btn_pending = false;
+  __enable_irq();
+  return true;
+}
+
+extern uint8_t _estack;
+extern uint8_t _end;
+
+#define STACK_PATTERN 0xDEADBEEFu
+
+static uint32_t *stack_lo(void)
+{
+  return (uint32_t *)(((uintptr_t)&_end + 3u) & ~(uintptr_t)3u);
+}
+
+static uint32_t *stack_hi(void)
+{
+  return (uint32_t *)(uintptr_t)&_estack;
+}
+
+void platform_stack_paint(void)
+{
+  uint32_t *p = stack_lo();
+  uint32_t *sp = (uint32_t *)__get_MSP();
+  while (p < sp - 16)
+    *p++ = STACK_PATTERN;
+}
+
+static uint32_t stack_used(void)
+{
+  const uint32_t *p = stack_lo();
+  while (p < stack_hi() && *p == STACK_PATTERN)
+    p++;
+  return (uint32_t)((uintptr_t)stack_hi() - (uintptr_t)p);
+}
+
+static uint32_t board_counter(void *ctx, hw_counter_t id)
+{
+  (void)ctx;
+  if (id == HW_CNT_STACK_USED)
+    return stack_used();
+  if (id == HW_CNT_STACK_AREA)
+    return (uint32_t)((uintptr_t)stack_hi() - (uintptr_t)stack_lo());
+  return id < HW_CNT_COUNT ? cnt[id] : 0u;
+}
 
 static void board_pin_port(hw_pin_t pin, GPIO_TypeDef **port, uint16_t *mask)
 {
@@ -344,6 +492,18 @@ static void board_pin_port(hw_pin_t pin, GPIO_TypeDef **port, uint16_t *mask)
     case HW_PIN_ADC_MARK:
       *port = BOARD_ADC_MARK_PORT;
       *mask = BOARD_ADC_MARK_PIN;
+      return;
+    case HW_PIN_PROBE_TASK:
+      *port = BOARD_PROBE_TASK_PORT;
+      *mask = BOARD_PROBE_TASK_PIN;
+      return;
+    case HW_PIN_PROBE_LONG:
+      *port = BOARD_PROBE_LONG_PORT;
+      *mask = BOARD_PROBE_LONG_PIN;
+      return;
+    case HW_PIN_PROBE_REACT:
+      *port = BOARD_PROBE_REACT_PORT;
+      *mask = BOARD_PROBE_REACT_PIN;
       return;
   }
   *port = NULL;
@@ -394,6 +554,8 @@ static const hw_board_t board_dev = {
   .pin_write = board_pin_write,
   .pin_read = board_pin_read,
   .button_pressed = board_button,
+  .button_event = board_button_event,
+  .counter = board_counter,
   .sysclk_hz = board_sysclk,
   .reset = board_reset,
 };
@@ -402,7 +564,8 @@ void platform_init(void)
 {
   i2c_bus.clock_hz = i2c_clock_from_timing(BOARD_I2C->Init.Timing, HAL_RCC_GetPCLK1Freq());
   console_dev.baud = BOARD_UART->Init.BaudRate;
-  console_arm(BOARD_UART);
+  time_dev.cyc_per_us = HAL_RCC_GetSysClockFreq() / 1000000u;
+  SET_BIT(BOARD_UART->Instance->CR1, USART_CR1_RXNEIE_RXFNEIE);
   HAL_GPIO_WritePin(BOARD_SD_CS_PORT, BOARD_SD_CS_PIN, GPIO_PIN_SET);
 }
 

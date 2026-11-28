@@ -1,0 +1,144 @@
+
+BOOT fw=heliostat-lr3 src=59a85c56
+SELFTEST BEGIN fw=heliostat-lr3 sysclk_hz=48000000
+ST uart     USART2    OK   baud=115200 frame=8N1
+ST led      GPIO_PA5  OK   set1=1 set0=0
+ST button   GPIO_PC13 OK   pressed=0
+ST pwm      TIM3      OK   start=OK period_us=20000 freq_hz=50
+ST servo_az TIM3_CH1  OK   range=0..180 test_deg=180 test_us=2000 reject_deg=181:ERANGE park_deg=90 park_us=1500
+ST servo_el TIM3_CH2  OK   range=0..90 test_deg=90 test_us=1500 reject_deg=91:ERANGE park_deg=0 park_us=1000
+ST ldr_tl   ADC1_IN0  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_tr   ADC1_IN1  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_bl   ADC1_IN4  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_br   ADC1_IN18 OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST oled     I2C1      OK   addr=0x3C probe=OK neighbour=0x3D:NACK clock_hz=103896 init_bytes=25 init=OK flush=OK
+ST sd       SPI1      OK   type=SDHC r7=000001AA ocr=0xC0FF8000 blocks=16384 mb=8 cid=OK mid=0x42 oid=CM pnm=WOKWI psn=0xFECAFECA clock_hz=12000000 rw_lba=16383 rw=OK mismatch=0 crc_err=0
+SELFTEST END ok=12 warn=0 fail=0
+INIT journal=OK lba=4097 off=0 cal=EID k=1024,1024,1024,1024
+READY t_ms=617
+OK stats reset t_ms=620
+STATUS t_ms=623 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=636 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=650 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=663 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=677 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=690 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=704 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=717 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=731 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=744 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=758 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=771 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=785 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=798 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=812 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=825 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=839 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=852 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+STATUS t_ms=866 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=0,0,0,0 ldr=OK oled=OK sd=OK log=0 fault=0
+ERR unknown command: s
+ERR line too long
+OK log fill n=40 status=OK ms=979
+STATUS t_ms=5106 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5120 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5135 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5150 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5164 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5179 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5194 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5208 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5223 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5238 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5252 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5267 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5281 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5296 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5311 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5325 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5340 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+STATUS t_ms=5354 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=OK log=41 fault=0
+ERR unknown command: s
+STATS BEGIN t_ms=8392 fw=heliostat-lr3 src=59a85c56
+STAT name=loop n=31862 min_us=175 avg_us=231 max_us=1283653
+STAT name=cli n=117 min_us=40 avg_us=12985 max_us=1246328
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=64 min_us=5526 avg_us=5529 max_us=5571
+STAT name=oled n=14 min_us=3644 avg_us=19569 max_us=101260
+STAT name=journal n=1 min_us=24470 avg_us=24470 max_us=24470
+STAT name=stream n=0 min_us=0 avg_us=0 max_us=0
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=34 min_us=145 avg_us=501727 max_us=1130137
+STAT name=uart_tx n=79 min_us=1715 avg_us=5840 max_us=7297
+JITTER name=sense period_us=100000 n=64 min_us=-31551 max_us=1187265 missed=11 hist=39,21,0,2,1
+JITTER name=oled period_us=500000 n=14 min_us=-388 max_us=987378 missed=1 hist=10,2,0,0,1
+JITTER name=journal period_us=10000000 n=0 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0
+OVERHEAD now_cyc=550 probe_pulse=1147 spin1000=84660 unit=cyc cyc_per_us=48
+LOAD last_pm=76 max_pm=740 windows=6
+CNT rx_dropped=152 rx_overrun=0 eol_dropped=7 btn_edges=0 btn_events=0 btn_ignored=0 moves=0 log_err=0 evt_lost=16
+STATS ENDEVT BEGIN n=64 lost=18
+EVT t_us=2620 name=boot arg=0
+EVT t_us=618056 name=ready arg=0
+EVT t_us=619804 name=cmd_rx arg=11
+EVT t_us=622742 name=cmd_done arg=0
+EVT t_us=622412 name=cmd_rx arg=6
+EVT t_us=636297 name=cmd_done arg=0
+EVT t_us=623021 name=cmd_rx arg=6
+EVT t_us=649842 name=cmd_done arg=0
+EVT t_us=623623 name=cmd_rx arg=6
+EVT t_us=663363 name=cmd_done arg=0
+EVT t_us=624230 name=cmd_rx arg=6
+EVT t_us=676882 name=cmd_done arg=0
+EVT t_us=624839 name=cmd_rx arg=6
+EVT t_us=690399 name=cmd_done arg=0
+EVT t_us=625447 name=cmd_rx arg=6
+EVT t_us=703920 name=cmd_done arg=0
+EVT t_us=626055 name=cmd_rx arg=6
+EVT t_us=717442 name=cmd_done arg=0
+EVT t_us=626663 name=cmd_rx arg=6
+EVT t_us=730969 name=cmd_done arg=0
+EVT t_us=627271 name=cmd_rx arg=6
+EVT t_us=744493 name=cmd_done arg=0
+EVT t_us=627880 name=cmd_rx arg=6
+EVT t_us=758020 name=cmd_done arg=0
+EVT t_us=628488 name=cmd_rx arg=6
+EVT t_us=771536 name=cmd_done arg=0
+EVT t_us=629096 name=cmd_rx arg=6
+EVT t_us=785064 name=cmd_done arg=0
+EVT t_us=629704 name=cmd_rx arg=6
+EVT t_us=798581 name=cmd_done arg=0
+EVT t_us=630312 name=cmd_rx arg=6
+EVT t_us=812109 name=cmd_done arg=0
+EVT t_us=630920 name=cmd_rx arg=6
+EVT t_us=825628 name=cmd_done arg=0
+EVT t_us=631529 name=cmd_rx arg=6
+EVT t_us=839158 name=cmd_done arg=0
+EVT t_us=852578 name=cmd_done arg=0
+EVT t_us=866002 name=cmd_done arg=0
+EVT t_us=879417 name=cmd_done arg=0
+EVT t_us=881989 name=cmd_done arg=0
+EVT t_us=887556 name=first_ldr arg=0
+EVT t_us=1013453 name=log_write arg=0
+EVT t_us=4122914 name=cmd_rx arg=11
+EVT t_us=5105853 name=cmd_done arg=0
+EVT t_us=4172481 name=cmd_rx arg=6
+EVT t_us=5120500 name=cmd_done arg=0
+EVT t_us=4173088 name=cmd_rx arg=6
+EVT t_us=5135156 name=cmd_done arg=0
+EVT t_us=4173697 name=cmd_rx arg=6
+EVT t_us=5149803 name=cmd_done arg=0
+EVT t_us=4174304 name=cmd_rx arg=6
+EVT t_us=5164459 name=cmd_done arg=0
+EVT t_us=4174913 name=cmd_rx arg=6
+EVT t_us=5179111 name=cmd_done arg=0
+EVT t_us=4175521 name=cmd_rx arg=6
+EVT t_us=5193759 name=cmd_done arg=0
+EVT t_us=4176129 name=cmd_rx arg=6
+EVT t_us=5208417 name=cmd_done arg=0
+EVT t_us=4176738 name=cmd_rx arg=6
+EVT t_us=5223072 name=cmd_done arg=0
+EVT t_us=4177345 name=cmd_rx arg=6
+EVT t_us=5237718 name=cmd_done arg=0
+EVT t_us=4177953 name=cmd_rx arg=6
+EVT t_us=5252377 name=cmd_done arg=0
+EVT ENDMEM stack_used=1128 stack_area=7464 stack_free=6336 ctx=3848 heap=0

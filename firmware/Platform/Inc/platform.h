@@ -8,6 +8,8 @@
 #include "hw_sys.h"
 
 void platform_init(void);
+void platform_stack_paint(void);
+void platform_uart_irq(void);
 const bus_i2c_t *platform_i2c(void);
 const bus_spi_t *platform_spi(void);
 const hw_adc_t *platform_adc(void);

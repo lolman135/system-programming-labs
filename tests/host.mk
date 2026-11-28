@@ -12,7 +12,10 @@ UNDER_TEST := \
   $(FW)/Devices/Src/sdcard.c \
   $(FW)/Devices/Src/servo.c \
   $(FW)/Devices/Src/ssd1306.c \
-  $(FW)/App/Src/fmt.c
+  $(FW)/App/Src/fmt.c \
+  $(FW)/App/Src/journal.c \
+  $(FW)/App/Src/perf.c \
+  $(FW)/App/Src/track.c
 
 TEST_SRC := $(wildcard host/*.c)
 

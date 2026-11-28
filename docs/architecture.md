@@ -9,10 +9,10 @@ firmware/
 ├── Interfaces/   контракти доступу до заліза: bus_i2c, bus_spi, hw_adc, hw_pwm, hw_sys, hw_status
 ├── Platform/     реалізація контрактів над HAL; board.h — єдине місце знань про плату
 ├── Devices/      драйвери пристроїв: ssd1306, sdcard, servo, ldr (+ fixmath, font5x7)
-├── App/          прикладна логіка: самоперевірка, CLI, режими запису трафіку, головний цикл
+├── App/          прикладна логіка: super loop і задачі, стеження, журнал, CLI, самоперевірка, вимірювання (perf)
 ├── build.mk      збірка (замість згенерованого Makefile)
 └── firmware.ioc  конфігурація CubeMX — джерело пінів і периферії
-tools/            check_deps.py, captures.py, vcd_tool.py
+tools/            check_deps.py, scenarios.py, metrics.py, mem.py, captures.py, vcd_tool.py
 tests/sim/        сценарії Wokwi (make sim-test)
 ```
 
@@ -23,7 +23,7 @@ tests/sim/        сценарії Wokwi (make sim-test)
 | **Interfaces** | типи `bus_i2c_t`, `bus_spi_t`, `hw_adc_t`, `hw_pwm_t`, `hw_time_t`, `hw_console_t`, `hw_board_t`, `hw_status_t` | лише `<stdint.h>`, `<stddef.h>`, `<stdbool.h>` | HAL, плату, пристрої |
 | **Platform** | реалізує інтерфейси над HAL; знає хендли (`hi2c1`, `hspi1`…), канали ADC/TIM, таймаути, обхід особливостей Wokwi | HAL, Core/Inc, Interfaces | Devices, App |
 | **Devices** | протоколи пристроїв: команди SSD1306, SD SPI-mode, кут→імпульс, ADC→lux | Interfaces | HAL, номери пінів, App |
-| **App** | самоперевірка, CLI, captures, розклад опитування, OLED-екран | Interfaces, Devices | HAL, Platform, піни |
+| **App** | super loop і задачі ([`tasks.md`](tasks.md)), стеження і нічний автомат (`track`), журнал на SD (`journal`), вимірювання (`perf`), CLI, самоперевірка, OLED-екран | Interfaces, Devices | HAL, Platform, піни |
 
 ## 2. Правила залежностей
 
@@ -31,11 +31,11 @@ tests/sim/        сценарії Wokwi (make sim-test)
 
 | з \ до | Interfaces | Devices | App | Platform | Core | HAL | `<std>` |
 |---|---|---|---|---|---|---|---|
-| Interfaces | ✓ | | | | | | обмежений список |
-| Devices | ✓ | ✓ | | | | | обмежений список |
-| App | ✓ | ✓ | ✓ | | | | обмежений список |
-| Platform | ✓ | | | ✓ | ✓ | ✓ | будь-які |
-| Core | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | будь-які |
+| Interfaces | + | | | | | | обмежений список |
+| Devices | + | + | | | | | обмежений список |
+| App | + | + | + | | | | обмежений список |
+| Platform | + | | | + | + | + | будь-які |
+| Core | + | + | + | + | + | + | будь-які |
 
 Обмежений список стандартних заголовків для переносних шарів (Interfaces, Devices, App): `stdint.h`, `stddef.h`, `stdbool.h`, `stdarg.h`, `string.h`, `inttypes.h`, `limits.h`. Навіть `stdio.h` заборонено. Причина практична: `printf`/`snprintf` разом із FILE-обв'язкою newlib займають ~5–8 KB з 32 KB flash (див. журнал проблем). Замість них використовується `App/Src/fmt.c`.
 
@@ -201,9 +201,9 @@ READY
 
 ### CLI
 
-`help`, `status`, `selftest`, `set az|el <deg>`, `stream on|off`, `cap list`, `cap <name>`, `sd read <lba>`, `reboot`. Невідома команда або неправильний аргумент дають рядок `ERR …`.
+Продуктові команди (FR-10): `status`, `mode auto|manual`, `set az|el <deg>`, `park`, `cal`, `log`, `reboot`. Діагностика й вимірювання (ЛР3): `help`, `selftest`, `stats [reset]`, `evt`, `mem`, `period sense|oled <ms>`, `fault oled|sd|powerloss|off`, `log fill <n>`, `stream on|off`, `trig on|off`, `sd read <lba>`. Невідома команда або неправильний аргумент дають рядок `ERR …`. Призначення кожної команди і формат її виводу описано в [`baseline-lab4.md`](baseline-lab4.md).
 
-Команди `cap <name>` повторно виконують ту транзакцію, яку записує логічний аналізатор. Лінія `DBG_TRIG` (PB10) тримається в High рівно на час операції. Список і параметри записів — у `docs/captures/README.md`.
+Команди `cap <name>` ЛР2 видалено в ЛР3, щоб звільнити flash (~1.9 KB, журнал проблем ЛР3 №1). Записи шин ЛР2 і прошивка, що їх створила, залишаються в тегу `lab2`. `DBG_TRIG` (PB10) тепер керується командою `trig on|off` і задає вікно запису для сценаріїв ЛР3.
 
 ## 10. Component diagram
 
@@ -211,7 +211,7 @@ READY
 flowchart TB
   subgraph Core["Core (CubeMX)"]
     main["main.c<br/>MX_*_Init, app_init, app_poll"]
-    it["stm32c0xx_it.c<br/>SysTick, USART2 IRQ"]
+    it["stm32c0xx_it.c<br/>SysTick, USART2 IRQ, EXTI4_15"]
   end
   subgraph App["App"]
     app["app.c<br/>розклад, OLED-екран"]
