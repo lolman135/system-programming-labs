@@ -35,6 +35,7 @@
 #define APP_PWM_CH_AZ 0u
 #define APP_PWM_CH_EL 1u
 #define APP_OLED_FAULT_ADDR 0x3Du
+#define APP_WAIT_FOREVER UINT32_MAX
 
 typedef enum
 {
@@ -97,6 +98,7 @@ typedef struct
 typedef struct
 {
   const app_hw_t *hw;
+  const app_os_t *os;
   bus_spi_t spi;
   ssd1306_t oled;
   sdcard_t sd;
@@ -132,9 +134,6 @@ typedef struct
   uint32_t btn_last_ms;
   uint32_t btn_events;
   uint32_t btn_ignored;
-  uint32_t t_loop_prev;
-  uint32_t win_start;
-  uint32_t win_busy;
   uint32_t load_last_pm;
   uint32_t load_max_pm;
   uint32_t load_windows;
@@ -168,6 +167,23 @@ hw_status_t app_cal(app_ctx_t *c);
 void app_stats_reset(app_ctx_t *c);
 uint32_t app_sd_scratch_lba(const app_ctx_t *c);
 hw_status_t app_sd_rw_check(app_ctx_t *c, uint32_t lba, uint8_t seed, bool restore, uint32_t *mismatch);
+void app_critical(const app_ctx_t *c, bool enter);
+void app_stat(app_ctx_t *c, st_id_t id, uint32_t cyc);
+bool app_request(app_ctx_t *c, app_req_t req, uint32_t arg);
+void app_redraw(app_ctx_t *c);
+void app_load_window(app_ctx_t *c, uint32_t busy_us, uint32_t win_us);
+bool app_cli_step(app_ctx_t *c);
+bool app_button_step(app_ctx_t *c);
+void app_sense_step(app_ctx_t *c);
+bool app_oled_step(app_ctx_t *c);
+bool app_oled_retry(app_ctx_t *c);
+uint32_t app_oled_wait_ms(const app_ctx_t *c);
+bool app_log_step(app_ctx_t *c);
+bool app_sd_retry(app_ctx_t *c);
+uint32_t app_log_wait_ms(const app_ctx_t *c);
+void app_log_fill(app_ctx_t *c, uint32_t n);
+bool app_stream_step(app_ctx_t *c);
+uint32_t app_stream_wait_ms(const app_ctx_t *c);
 
 int selftest_run(app_ctx_t *c);
 void cli_feed(app_ctx_t *c, int ch);

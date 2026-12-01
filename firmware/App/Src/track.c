@@ -1,4 +1,5 @@
 #include "track.h"
+#include "fixmath.h"
 
 const char *track_mode_str(track_mode_t m)
 {
@@ -15,7 +16,7 @@ int32_t track_error_pm(uint32_t pos, uint32_t neg)
   if (sum == 0u)
     return 0;
   int64_t diff = (int64_t)pos - (int64_t)neg;
-  return (int32_t)(diff * 1000 / (int64_t)sum);
+  return (int32_t)fix_div_s64(diff * 1000, sum);
 }
 
 int32_t track_step(int32_t err_pm)

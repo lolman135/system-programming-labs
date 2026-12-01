@@ -37,7 +37,7 @@ uint32_t ldr_ohm_to_lux(uint32_t ohm, const ldr_model_t *m)
   if (ohm == 0u)
     return UINT32_MAX;
   int64_t diff = (int64_t)fix_log2(m->rl10_ohm) - fix_log2(ohm);
-  int64_t e = diff * 1000 / m->gamma_milli + fix_log2(10);
+  int64_t e = fix_div_s64(diff * 1000, m->gamma_milli) + fix_log2(10);
   if (e >= (int64_t)32 * FIX_ONE)
     return UINT32_MAX;
   uint32_t ovf = 0;
@@ -50,7 +50,7 @@ uint32_t ldr_lux_to_ohm(uint32_t lux, const ldr_model_t *m)
   if (m == NULL || lux == 0u)
     return LDR_OHM_INF;
   int64_t diff = (int64_t)fix_log2(10) - fix_log2(lux);
-  int64_t e = (int64_t)fix_log2(m->rl10_ohm) + diff * m->gamma_milli / 1000;
+  int64_t e = (int64_t)fix_log2(m->rl10_ohm) + fix_div_s64(diff * m->gamma_milli, 1000);
   if (e >= (int64_t)32 * FIX_ONE)
     return LDR_OHM_INF;
   uint32_t ovf = 0;

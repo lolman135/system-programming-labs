@@ -23,6 +23,7 @@ typedef enum
   HW_CNT_BTN_EDGES,
   HW_CNT_STACK_USED,
   HW_CNT_STACK_AREA,
+  HW_CNT_HEAP_USED,
   HW_CNT_COUNT
 } hw_counter_t;
 
@@ -55,6 +56,7 @@ typedef struct
   uint32_t (*counter)(void *ctx, hw_counter_t id);
   uint32_t (*sysclk_hz)(void *ctx);
   void (*reset)(void *ctx);
+  void (*critical)(void *ctx, bool enter);
 } hw_board_t;
 
 #endif

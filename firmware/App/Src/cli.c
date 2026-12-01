@@ -26,6 +26,8 @@ static void cmd_help(app_ctx_t *c)
   app_out(c, "CMD status | mode auto|manual | set az|el <deg> | park | cal | log [fill <n>] | reboot | selftest\r\n");
   app_out(c, "CMD stats [reset] | evt | mem | period sense|oled <ms> | fault oled|sd|powerloss|off | stream on|off\r\n");
   app_out(c, "CMD trig on|off | sd read <lba>\r\n");
+  if (c->os != NULL)
+    (void)c->os->command(c->os->ctx, 1, (char *[]){ "help" });
 }
 
 static void cmd_status(app_ctx_t *c)
@@ -80,7 +82,7 @@ static void cmd_set(app_ctx_t *c, int argc, char **argv)
   uint16_t us = 0;
   if (st == HW_OK)
     st = servo_verify(s, &us);
-  c->oled_force = true;
+  app_redraw(c);
   app_out(c, "%s %s deg=%u pulse_us=%u\r\n", st == HW_OK ? "OK" : "ERR", argv[1], s->deg, us);
 }
 
@@ -88,7 +90,7 @@ static void cmd_park(app_ctx_t *c)
 {
   app_set_mode(c, MODE_MANUAL);
   app_park(c);
-  c->oled_force = true;
+  app_redraw(c);
   app_out(c, "OK park az=%u el=%u\r\n", c->az.deg, c->el.deg);
 }
 
@@ -117,22 +119,8 @@ static void cmd_log(app_ctx_t *c, int argc, char **argv)
   int32_t n = 0;
   if (argc == 3 && is(argv[1], "fill") && fmt_parse_i32(argv[2], &n) && n > 0 && n <= (int32_t)APP_FILL_MAX)
   {
-    uint32_t t0 = app_now(c);
-    app_probe(c, HW_PIN_PROBE_LONG, true);
-    int32_t done = 0;
-    hw_status_t st = HW_OK;
-    while (done < n && st == HW_OK)
-    {
-      char line[JOURNAL_LINE_MAX];
-      uint16_t raw[LDR_COUNT] = { c->ldr[0].raw, c->ldr[1].raw, c->ldr[2].raw, c->ldr[3].raw };
-      size_t len = journal_format(line, sizeof line, app_now(c), track_mode_str(c->mode), c->az.deg, c->el.deg, raw);
-      st = journal_append(&c->journal, line, len);
-      if (st == HW_OK)
-        done++;
-    }
-    app_probe(c, HW_PIN_PROBE_LONG, false);
-    app_out(c, "%s log fill n=%" PRId32 " status=%s ms=%" PRIu32 "\r\n", st == HW_OK ? "OK" : "ERR", done,
-            hw_status_str(st), app_now(c) - t0);
+    if (!app_request(c, APP_REQ_FILL, (uint32_t)n))
+      app_out(c, "ERR log fill busy n=%" PRId32 "\r\n", n);
     return;
   }
   if (argc != 1 || !c->journal.ready)
@@ -226,8 +214,8 @@ static void cmd_mem(app_ctx_t *c)
   const hw_board_t *b = c->hw->board;
   uint32_t used = b->counter(b->ctx, HW_CNT_STACK_USED);
   uint32_t area = b->counter(b->ctx, HW_CNT_STACK_AREA);
-  app_out(c, "MEM stack_used=%" PRIu32 " stack_area=%" PRIu32 " stack_free=%" PRIu32 " ctx=%u heap=0\r\n", used, area,
-          area - used, (unsigned)sizeof *c);
+  app_out(c, "MEM stack_used=%" PRIu32 " stack_area=%" PRIu32 " stack_free=%" PRIu32 " ctx=%u heap=%" PRIu32 "\r\n", used, area,
+          area - used, (unsigned)sizeof *c, b->counter(b->ctx, HW_CNT_HEAP_USED));
 }
 
 static void cmd_period(app_ctx_t *c, int argc, char **argv)
@@ -328,6 +316,7 @@ void cli_exec(app_ctx_t *c, char *line)
   {
     c->stream = v;
     c->t_stream = app_now(c) - APP_STREAM_PERIOD_MS;
+    (void)app_request(c, APP_REQ_STREAM, 0);
     app_out(c, "OK stream=%d\r\n", v);
   }
   else if (is(cmd, "trig") && on_off(argc, argv, &v))
@@ -343,7 +332,7 @@ void cli_exec(app_ctx_t *c, char *line)
     app_delay(c, 10);
     c->hw->board->reset(c->hw->board->ctx);
   }
-  else
+  else if (c->os == NULL || !c->os->command(c->os->ctx, argc, argv))
     app_out(c, "ERR unknown command: %s\r\n", cmd);
 }
 

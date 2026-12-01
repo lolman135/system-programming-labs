@@ -7,7 +7,7 @@ DOCKER_RUN = docker run --rm -v "$(CURDIR)":/workspace -w /workspace \
              --user $$(id -u):$$(id -g) $(IMAGE)
 
 .DEFAULT_GOAL := build
-.PHONY: build clean image flash monitor selftest sim-test decode test check-deps lint check-wokwi scenarios metrics mem
+.PHONY: build clean image flash monitor selftest sim-test decode test check-deps lint check-wokwi scenarios metrics mem compare variant
 
 image:
 	docker build -t $(IMAGE) docker/
@@ -17,7 +17,7 @@ build:
 
 clean:
 	$(DOCKER_RUN) make -C firmware -f build.mk clean
-
+	rm -f wokwi.vcd
 test:
 	$(DOCKER_RUN) make -C tests -f host.mk all
 
@@ -44,6 +44,12 @@ scenarios: build check-wokwi
 
 metrics:
 	$(DOCKER_RUN) python3 tools/metrics.py
+
+compare:
+	$(DOCKER_RUN) sh -c 'mkdir -p firmware/build-size && sed "s/LENGTH = 32K/LENGTH = 64K/" firmware/STM32C031xx_FLASH.ld > firmware/build-size/size.ld && make -C firmware -f build.mk BUILD_DIR=build-size LTO= LDSCRIPT=build-size/size.ld all >/dev/null && python3 tools/compare.py'
+
+variant:
+	$(DOCKER_RUN) make -C firmware -f build.mk all BUILD_DIR=build-$(VARIANT) EXTRA_CFLAGS="$(VFLAGS)"
 
 mem: build
 	$(DOCKER_RUN) sh -c 'make -C firmware -f build.mk BUILD_DIR=build-mem LTO= EXTRA_CFLAGS=-fstack-usage objects >/dev/null && python3 tools/mem.py'
