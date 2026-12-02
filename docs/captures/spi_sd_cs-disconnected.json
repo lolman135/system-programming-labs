@@ -1,0 +1,39 @@
+{
+  "name": "spi_sd_cs-disconnected",
+  "command": "cap spi-init",
+  "purpose": "deliberate anomaly: sd:CS wire removed, card never selected, MISO stays high, CMD0 gets no R1",
+  "channels": {
+    "D0": {
+      "signal": "SCK",
+      "pin": "nucleo:PB3"
+    },
+    "D1": {
+      "signal": "MOSI",
+      "pin": "nucleo:PB5"
+    },
+    "D2": {
+      "signal": "MISO",
+      "pin": "nucleo:PB4"
+    },
+    "D3": {
+      "signal": "CS",
+      "pin": "nucleo:D10"
+    },
+    "D4": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": {
+    "mode": "level",
+    "pin": "D4",
+    "level": "high",
+    "signal": "TRIG (PB10)"
+  },
+  "timescale": "1 ns (event based VCD)",
+  "controls": [],
+  "patch": {
+    "sd:CS": null
+  },
+  "exit_code": 0
+}

@@ -1,0 +1,6 @@
+name: selftest all devices ok
+version: 1
+steps:
+  - wait-serial: "SELFTEST BEGIN"
+  - wait-serial: "SELFTEST END ok=12 warn=0 fail=0"
+  - wait-serial: "READY"

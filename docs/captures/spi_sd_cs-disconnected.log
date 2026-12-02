@@ -1,0 +1,19 @@
+
+BOOT fw=heliostat-lr2
+SELFTEST BEGIN fw=heliostat-lr2 sysclk_hz=48000000
+ST uart     USART2    OK   baud=115200 frame=8N1
+ST led      GPIO_PA5  OK   set1=1 set0=0
+ST button   GPIO_PC13 OK   pressed=0
+ST pwm      TIM3      OK   start=OK period_us=20000 freq_hz=50
+ST servo_az TIM3_CH1  OK   range=0..180 test_deg=180 test_us=2000 reject_deg=181:ERANGE park_deg=90 park_us=1500
+ST servo_el TIM3_CH2  OK   range=0..90 test_deg=90 test_us=1500 reject_deg=91:ERANGE park_deg=0 park_us=1000
+ST ldr_tl   ADC1_IN0  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_tr   ADC1_IN1  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_bl   ADC1_IN4  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_br   ADC1_IN18 OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST oled     I2C1      OK   addr=0x3C probe=OK neighbour=0x3D:NACK clock_hz=103896 init_bytes=25 init=OK flush=OK
+ST sd       SPI1      FAIL init=TIMEOUT stage=cmd0 r1=0xFF
+SELFTEST END ok=11 warn=0 fail=1
+READYCAP BEGIN name=spi-init t_ms=290
+CAP DATA init=TIMEOUT stage=cmd0 r1=0xFF r7=00000000 ocr=0x00000000 type=none cid=00000000000000000000000000000000 csd=00000000000000000000000000000000 blocks=0
+CAP END name=spi-init status=TIMEOUT t_ms=329

@@ -1,0 +1,29 @@
+{
+  "name": "i2c_oled_read-status-ff",
+  "command": "cap i2c-read",
+  "purpose": "anomaly: status read, address is ACKed but Wokwi SSD1306 never drives SDA, HAL returns OK with 0xFF",
+  "channels": {
+    "D0": {
+      "signal": "SCL",
+      "pin": "nucleo:PB8"
+    },
+    "D1": {
+      "signal": "SDA",
+      "pin": "nucleo:PB9"
+    },
+    "D2": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": {
+    "mode": "level",
+    "pin": "D2",
+    "level": "high",
+    "signal": "TRIG (PB10)"
+  },
+  "timescale": "1 ns (event based VCD)",
+  "controls": [],
+  "patch": {},
+  "exit_code": 0
+}

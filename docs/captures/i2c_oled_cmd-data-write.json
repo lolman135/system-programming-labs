@@ -1,0 +1,29 @@
+{
+  "name": "i2c_oled_cmd-data-write",
+  "command": "cap i2c",
+  "purpose": "SSD1306 @0x3C: probe, 2-byte command 81 7F, window command, 16-byte GDDRAM data write",
+  "channels": {
+    "D0": {
+      "signal": "SCL",
+      "pin": "nucleo:PB8"
+    },
+    "D1": {
+      "signal": "SDA",
+      "pin": "nucleo:PB9"
+    },
+    "D2": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": {
+    "mode": "level",
+    "pin": "D2",
+    "level": "high",
+    "signal": "TRIG (PB10)"
+  },
+  "timescale": "1 ns (event based VCD)",
+  "controls": [],
+  "patch": {},
+  "exit_code": 0
+}

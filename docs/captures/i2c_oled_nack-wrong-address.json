@@ -1,0 +1,29 @@
+{
+  "name": "i2c_oled_nack-wrong-address",
+  "command": "cap i2c-nack",
+  "purpose": "deliberate anomaly: probe and write to 0x3D where no device answers",
+  "channels": {
+    "D0": {
+      "signal": "SCL",
+      "pin": "nucleo:PB8"
+    },
+    "D1": {
+      "signal": "SDA",
+      "pin": "nucleo:PB9"
+    },
+    "D2": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": {
+    "mode": "level",
+    "pin": "D2",
+    "level": "high",
+    "signal": "TRIG (PB10)"
+  },
+  "timescale": "1 ns (event based VCD)",
+  "controls": [],
+  "patch": {},
+  "exit_code": 0
+}

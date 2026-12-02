@@ -1,0 +1,31 @@
+capture:    spi_sd_cs-disconnected
+command:    cap spi-init
+purpose:    deliberate anomaly: sd:CS wire removed, card never selected, MISO stays high, CMD0 gets no R1
+samplerate: 100000000 Hz (Wokwi VCD has 1 ns events; timestamps divided by 10)
+t=0:        294.761100 ms of simulation time (TRIG rising edge)
+decoder:    MOSI     sigrok-cli -I vcd -i <norm.vcd> -P spi:clk=SCK:mosi=MOSI:miso=MISO:cs=CS:cpol=0:cpha=0 -A spi=mosi-transfer:warnings --protocol-decoder-samplenum
+decoder:    MISO     sigrok-cli -I vcd -i <norm.vcd> -P spi:clk=SCK:mosi=MOSI:miso=MISO:cs=CS:cpol=0:cpha=0 -A spi=miso-transfer --protocol-decoder-samplenum
+decoder:    SD       sigrok-cli -I vcd -i <norm.vcd> -P spi:clk=SCK:mosi=MOSI:miso=MISO:cs=CS:cpol=0:cpha=0,sdcard_spi -A sdcard_spi=cmd-reply --protocol-decoder-samplenum
+columns:    start_us  duration_us  source  annotation
+
+    2727.870   1538.730  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+    2727.870   1538.730  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+    2909.120    194.360  SD       CMD0 (GO_IDLE_STATE): Reset the SD card
+    4384.450   1539.800  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+    4384.450   1539.800  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+    6042.100   1539.820  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+    6042.100   1539.820  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+    7699.770   1538.730  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+    7699.770   1538.730  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+    9356.350   1539.920  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+    9356.350   1539.920  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+   11014.120   1538.850  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+   11014.120   1538.850  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+   12671.900   1538.750  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+   12671.900   1538.750  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+   14328.500   1539.920  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+   14328.500   1539.920  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+   15986.270   1538.850  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+   15986.270   1538.850  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF
+   17644.220   1538.700  MOSI     40 00 00 00 00 95 FF FF FF FF FF FF FF FF FF FF
+   17644.220   1538.700  MISO     FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF FF

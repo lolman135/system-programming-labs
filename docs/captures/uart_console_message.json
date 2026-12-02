@@ -1,0 +1,29 @@
+{
+  "name": "uart_console_message",
+  "command": "cap uart",
+  "purpose": "USART2 TX of a known string, RX shows the command typed by the scenario",
+  "channels": {
+    "D0": {
+      "signal": "TX",
+      "pin": "nucleo:PA2"
+    },
+    "D1": {
+      "signal": "RX",
+      "pin": "nucleo:PA3"
+    },
+    "D2": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": {
+    "mode": "level",
+    "pin": "D2",
+    "level": "high",
+    "signal": "TRIG (PB10)"
+  },
+  "timescale": "1 ns (event based VCD)",
+  "controls": [],
+  "patch": {},
+  "exit_code": 0
+}
