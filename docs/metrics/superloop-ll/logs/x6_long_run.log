@@ -1,0 +1,347 @@
+
+BOOT fw=heliostat-lr3 src=efeea505
+SELFTEST BEGIN fw=heliostat-lr3 sysclk_hz=48000000
+ST uart     USART2    OK   baud=115200 frame=8N1
+ST led      GPIO_PA5  OK   set1=1 set0=0
+ST button   GPIO_PC13 OK   pressed=0
+ST pwm      TIM3      OK   start=OK period_us=20000 freq_hz=50
+ST servo_az TIM3_CH1  OK   range=0..180 test_deg=180 test_us=2000 reject_deg=181:ERANGE park_deg=90 park_us=1500
+ST servo_el TIM3_CH2  OK   range=0..90 test_deg=90 test_us=1500 reject_deg=91:ERANGE park_deg=0 park_us=1000
+ST ldr_tl   ADC1_IN0  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_tr   ADC1_IN1  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_bl   ADC1_IN4  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_br   ADC1_IN18 OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST oled     I2C1      OK   addr=0x3C probe=OK neighbour=0x3D:NACK clock_hz=103896 init_bytes=25 init=OK flush=OK
+ST sd       SPI1      OK   type=SDHC r7=000001AA ocr=0xC0FF8000 blocks=16384 mb=8 cid=OK mid=0x42 oid=CM pnm=WOKWI psn=0xFECAFECA clock_hz=12000000 rw_lba=16383 rw=OK mismatch=0 crc_err=0
+SELFTEST END ok=12 warn=0 fail=0
+INIT journal=OK lba=4097 off=0 cal=EID k=1024,1024,1024,1024
+READY t_ms=502
+OK stats reset t_ms=504
+OK stream=1DATA t_ms=626 mode=AUTO tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 az=90 el=0
+DATA t_ms=1626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=178 el=0
+DATA t_ms=2626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=3626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=4626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=5626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=6626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=7626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=8626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=9626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=10626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=11626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=12626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=13626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=14626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=15626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=16626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=17626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=18626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=19626 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+STATS BEGIN t_ms=20524 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=101507 min_us=177 avg_us=195 max_us=87236
+STAT name=cli n=1 min_us=4593 avg_us=4593 max_us=4593
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=200 min_us=5510 avg_us=5514 max_us=5558
+STAT name=oled n=40 min_us=3667 avg_us=15847 max_us=101218
+STAT name=journal n=3 min_us=16558 avg_us=16662 max_us=16738
+STAT name=stream n=20 min_us=7808 avg_us=8084 max_us=8152
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=2 min_us=224 avg_us=7692 max_us=15161
+STAT name=uart_tx n=22 min_us=1080 avg_us=6551 max_us=7099
+JITTER name=sense period_us=100000 n=200 min_us=-32329 max_us=159 missed=0 hist=172,26,0,1,0
+JITTER name=oled period_us=500000 n=40 min_us=-655 max_us=16482 missed=0 hist=30,8,0,1,0
+JITTER name=journal period_us=10000000 n=2 min_us=-6 max_us=-6 missed=0 hist=1,0,0,0,0
+OVERHEAD now_cyc=548 probe_pulse=1146 spin1000=84720 unit=cyc cyc_per_us=48
+LOAD last_pm=84 max_pm=271 windows=19
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=200 log_err=0 evt_lost=0
+STATS ENDDATA t_ms=20669 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=21669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=100 el=0
+DATA t_ms=22669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=20 el=0
+DATA t_ms=23669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=24669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=25669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=26669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=27669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=28669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=29669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=30669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=31669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=32669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=33669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=34669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=35669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=36669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=37669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=38669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=39669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=40669 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+STATS BEGIN t_ms=40678 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=203430 min_us=177 avg_us=196 max_us=153791
+STAT name=cli n=2 min_us=4593 avg_us=63411 max_us=122229
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=401 min_us=5496 avg_us=5507 max_us=5558
+STAT name=oled n=81 min_us=3662 avg_us=15006 max_us=101218
+STAT name=journal n=5 min_us=16558 avg_us=16649 max_us=16738
+STAT name=stream n=41 min_us=7808 avg_us=8074 max_us=8245
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=3 min_us=224 avg_us=8611 max_us=15161
+STAT name=uart_tx n=62 min_us=903 avg_us=6392 max_us=10107
+JITTER name=sense period_us=100000 n=401 min_us=-44767 max_us=44661 missed=0 hist=359,36,0,5,0
+JITTER name=oled period_us=500000 n=81 min_us=-655 max_us=128185 missed=0 hist=59,19,0,1,1
+JITTER name=journal period_us=10000000 n=4 min_us=-75 max_us=-6 missed=0 hist=3,0,0,0,0
+OVERHEAD now_cyc=550 probe_pulse=1145 spin1000=84720 unit=cyc cyc_per_us=48
+LOAD last_pm=84 max_pm=271 windows=39
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=401 log_err=0 evt_lost=0
+STATS ENDDATA t_ms=41669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=64
+DATA t_ms=42669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=43669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=44669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=45669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=46669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=47669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=48669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=49669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=50669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=51669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=52669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=53669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=54669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=55669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=56669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=57669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=58669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=59669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=60669 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+STATS BEGIN t_ms=60822 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=305542 min_us=174 avg_us=196 max_us=153791
+STAT name=cli n=5 min_us=29 avg_us=50043 max_us=123303
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=603 min_us=5496 avg_us=5510 max_us=5558
+STAT name=oled n=121 min_us=3662 avg_us=14480 max_us=101218
+STAT name=journal n=7 min_us=16558 avg_us=16659 max_us=16738
+STAT name=stream n=61 min_us=7808 avg_us=8070 max_us=8245
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=4 min_us=93 avg_us=6481 max_us=15161
+STAT name=uart_tx n=101 min_us=903 avg_us=6355 max_us=10108
+JITTER name=sense period_us=100000 n=603 min_us=-94224 max_us=99092 missed=0 hist=535,57,1,9,0
+JITTER name=oled period_us=500000 n=121 min_us=-655 max_us=128185 missed=0 hist=93,25,0,1,1
+JITTER name=journal period_us=10000000 n=6 min_us=-75 max_us=21 missed=0 hist=5,0,0,0,0
+OVERHEAD now_cyc=550 probe_pulse=1147 spin1000=84660 unit=cyc cyc_per_us=48
+LOAD last_pm=115 max_pm=271 windows=60
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=603 log_err=0 evt_lost=0
+STATS ENDDATA t_ms=61669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=34
+DATA t_ms=62669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=63669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=64669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=65669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=66669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=67669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=68669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=69669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=70669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=71669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=72669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=73669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=74669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=75669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=76669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=77669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=78669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=79669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+DATA t_ms=80669 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=0 el=0
+STATS BEGIN t_ms=80966 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=407709 min_us=174 avg_us=197 max_us=153791
+STAT name=cli n=8 min_us=29 avg_us=46703 max_us=123314
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=804 min_us=5496 avg_us=5507 max_us=5558
+STAT name=oled n=161 min_us=3662 avg_us=14213 max_us=101218
+STAT name=journal n=9 min_us=16558 avg_us=16656 max_us=16738
+STAT name=stream n=81 min_us=7808 avg_us=8067 max_us=8245
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=5 min_us=93 avg_us=5225 max_us=15161
+STAT name=uart_tx n=140 min_us=903 avg_us=6340 max_us=10108
+JITTER name=sense period_us=100000 n=804 min_us=-94224 max_us=99092 missed=0 hist=718,71,1,13,0
+JITTER name=oled period_us=500000 n=161 min_us=-655 max_us=128185 missed=0 hist=123,35,0,1,1
+JITTER name=journal period_us=10000000 n=8 min_us=-75 max_us=90 missed=0 hist=7,0,0,0,0
+OVERHEAD now_cyc=548 probe_pulse=1147 spin1000=84708 unit=cyc cyc_per_us=48
+LOAD last_pm=114 max_pm=277 windows=80
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=804 log_err=0 evt_lost=0
+STATS ENDDATA t_ms=81711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=40 el=0
+DATA t_ms=82711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=128 el=0
+DATA t_ms=83711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=84711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=85711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=86711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=87711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=88711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=89711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=90711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=91711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=92711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=93711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=94711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=95711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=96711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=97711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=98711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=99711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=100711 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+STATS BEGIN t_ms=101110 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=509653 min_us=174 avg_us=197 max_us=153791
+STAT name=cli n=11 min_us=29 avg_us=45203 max_us=123492
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=1006 min_us=5496 avg_us=5508 max_us=5558
+STAT name=oled n=201 min_us=3662 avg_us=14195 max_us=101218
+STAT name=journal n=11 min_us=16558 avg_us=16672 max_us=16760
+STAT name=stream n=101 min_us=7808 avg_us=8086 max_us=8270
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=6 min_us=93 avg_us=4391 max_us=15161
+STAT name=uart_tx n=179 min_us=903 avg_us=6342 max_us=10108
+JITTER name=sense period_us=100000 n=1006 min_us=-94224 max_us=99092 missed=0 hist=889,98,1,17,0
+JITTER name=oled period_us=500000 n=201 min_us=-655 max_us=128185 missed=0 hist=155,43,0,1,1
+JITTER name=journal period_us=10000000 n=10 min_us=-75 max_us=96 missed=0 hist=9,0,0,0,0
+OVERHEAD now_cyc=548 probe_pulse=1146 spin1000=84720 unit=cyc cyc_per_us=48
+LOAD last_pm=115 max_pm=277 windows=100
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=1006 log_err=0 evt_lost=0
+STATS ENDDATA t_ms=101711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=140 el=0
+DATA t_ms=102711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=60 el=0
+DATA t_ms=103711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=104711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=105711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=106711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=107711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=108711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=109711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=110711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=111711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=112711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=113711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=114711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=115711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=116711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=117711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=118711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=119711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+DATA t_ms=120711 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=0 el=0
+STATS BEGIN t_ms=121258 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=611557 min_us=174 avg_us=197 max_us=153791
+STAT name=cli n=12 min_us=29 avg_us=51805 max_us=124431
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=1207 min_us=5495 avg_us=5507 max_us=5558
+STAT name=oled n=242 min_us=3662 avg_us=14197 max_us=101218
+STAT name=journal n=13 min_us=16558 avg_us=16672 max_us=16760
+STAT name=stream n=121 min_us=7808 avg_us=8100 max_us=8360
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=7 min_us=93 avg_us=4045 max_us=15161
+STAT name=uart_tx n=218 min_us=903 avg_us=6348 max_us=10198
+JITTER name=sense period_us=100000 n=1207 min_us=-94224 max_us=99092 missed=0 hist=1077,109,1,19,0
+JITTER name=oled period_us=500000 n=242 min_us=-655 max_us=128185 missed=0 hist=182,56,0,2,1
+JITTER name=journal period_us=10000000 n=12 min_us=-127 max_us=96 missed=0 hist=10,1,0,0,0
+OVERHEAD now_cyc=548 probe_pulse=1146 spin1000=84720 unit=cyc cyc_per_us=48
+LOAD last_pm=114 max_pm=277 windows=120
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=1207 log_err=0 evt_lost=0
+STATS ENDDATA t_ms=121711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=32
+DATA t_ms=122711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=123711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=124711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=125711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=126711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=127711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=128711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=129711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=130711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=131711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=132711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=133711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=134711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=135711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=136711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=137711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=138711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=139711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+DATA t_ms=140711 mode=AUTO tl=447 tr=447 bl=1001 br=1001 eh=0 ev=601 az=0 el=90
+STATS BEGIN t_ms=141408 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=713679 min_us=174 avg_us=197 max_us=153791
+STAT name=cli n=13 min_us=29 avg_us=57431 max_us=124936
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=1409 min_us=5495 avg_us=5508 max_us=5688
+STAT name=oled n=282 min_us=3662 avg_us=14087 max_us=101218
+STAT name=journal n=15 min_us=16558 avg_us=16676 max_us=16760
+STAT name=stream n=141 min_us=7808 avg_us=8109 max_us=8360
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=8 min_us=93 avg_us=4089 max_us=15161
+STAT name=uart_tx n=257 min_us=903 avg_us=6353 max_us=10198
+JITTER name=sense period_us=100000 n=1409 min_us=-94224 max_us=99092 missed=0 hist=1248,138,1,21,0
+JITTER name=oled period_us=500000 n=282 min_us=-655 max_us=128185 missed=0 hist=217,61,0,2,1
+JITTER name=journal period_us=10000000 n=14 min_us=-127 max_us=96 missed=0 hist=12,1,0,0,0
+OVERHEAD now_cyc=548 probe_pulse=1146 spin1000=84696 unit=cyc cyc_per_us=48
+LOAD last_pm=115 max_pm=277 windows=140
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=1409 log_err=0 evt_lost=0
+STATS ENDOK stream=0STATS BEGIN t_ms=141555 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=713766 min_us=174 avg_us=197 max_us=153791
+STAT name=cli n=20 min_us=29 avg_us=43668 max_us=124936
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=1410 min_us=5495 avg_us=5508 max_us=5688
+STAT name=oled n=282 min_us=3662 avg_us=14087 max_us=101218
+STAT name=journal n=15 min_us=16558 avg_us=16676 max_us=16760
+STAT name=stream n=141 min_us=7808 avg_us=8109 max_us=8360
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=10 min_us=93 avg_us=3299 max_us=15161
+STAT name=uart_tx n=277 min_us=903 avg_us=6284 max_us=10198
+JITTER name=sense period_us=100000 n=1410 min_us=-94224 max_us=99092 missed=0 hist=1248,138,1,22,0
+JITTER name=oled period_us=500000 n=282 min_us=-655 max_us=128185 missed=0 hist=217,61,0,2,1
+JITTER name=journal period_us=10000000 n=14 min_us=-127 max_us=96 missed=0 hist=12,1,0,0,0
+OVERHEAD now_cyc=548 probe_pulse=1147 spin1000=84660 unit=cyc cyc_per_us=48
+LOAD last_pm=115 max_pm=277 windows=140
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=1410 log_err=0 evt_lost=0
+STATS ENDEVT BEGIN n=41 lost=0
+EVT t_us=2654 name=boot arg=0
+EVT t_us=502489 name=ready arg=0
+EVT t_us=504210 name=cmd_rx arg=11
+EVT t_us=506974 name=cmd_done arg=0
+EVT t_us=506946 name=cmd_rx arg=9
+EVT t_us=508612 name=cmd_done arg=0
+EVT t_us=626473 name=log_write arg=0
+EVT t_us=639607 name=first_ldr arg=0
+EVT t_us=10524318 name=log_write arg=0
+EVT t_us=20524361 name=log_write arg=0
+EVT t_us=20509455 name=cmd_rx arg=5
+EVT t_us=20646683 name=cmd_done arg=0
+EVT t_us=30524182 name=log_write arg=0
+EVT t_us=40524159 name=log_write arg=0
+EVT t_us=40667526 name=cmd_rx arg=5
+EVT t_us=40801119 name=cmd_done arg=0
+EVT t_us=50524229 name=log_write arg=0
+EVT t_us=60524207 name=log_write arg=0
+EVT t_us=60821962 name=cmd_rx arg=5
+EVT t_us=60945257 name=cmd_done arg=0
+EVT t_us=70524261 name=log_write arg=0
+EVT t_us=80524232 name=log_write arg=0
+EVT t_us=80966100 name=cmd_rx arg=5
+EVT t_us=81089691 name=cmd_done arg=0
+EVT t_us=90524259 name=log_write arg=0
+EVT t_us=100524386 name=log_write arg=0
+EVT t_us=101110534 name=cmd_rx arg=5
+EVT t_us=101235092 name=cmd_done arg=0
+EVT t_us=110524296 name=log_write arg=0
+EVT t_us=120524167 name=log_write arg=0
+EVT t_us=121255934 name=cmd_rx arg=5
+EVT t_us=121382678 name=cmd_done arg=0
+EVT t_us=130524313 name=log_write arg=0
+EVT t_us=140524307 name=log_write arg=0
+EVT t_us=141403521 name=cmd_rx arg=5
+EVT t_us=141532685 name=cmd_done arg=0
+EVT t_us=141553545 name=cmd_rx arg=10
+EVT t_us=141555157 name=cmd_done arg=0
+EVT t_us=141555583 name=cmd_rx arg=5
+EVT t_us=141680581 name=cmd_done arg=0
+EVT t_us=141700834 name=cmd_rx arg=3
+EVT ENDMEM stack_used=1032 stack_area=7976 stack_free=6944 ctx=3848 heap=0

@@ -1,0 +1,20 @@
+{
+  "name": "os1_inversion_binsem",
+  "purpose": "7.2.1 priority inversion (binary semaphore, -DOS_SPI_BINSEM): journal (prio 1) holds SPI during 'log fill', oled (prio 2) redraws every 50 ms, cli (prio 3) needs SPI for 'sd read'",
+  "channels": {
+    "D0": {
+      "signal": "P_LONG",
+      "pin": "nucleo:PB14"
+    },
+    "D1": {
+      "signal": "P_TASK",
+      "pin": "nucleo:PB13"
+    },
+    "D2": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": "level high on TRIG (PB10), set by 'trig on'",
+  "timing": "simulated (Wokwi, Form B)"
+}

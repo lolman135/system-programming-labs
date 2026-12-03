@@ -1,0 +1,95 @@
+
+BOOT fw=heliostat-lr4 src=39a63f54
+SELFTEST BEGIN fw=heliostat-lr4 sysclk_hz=48000000
+ST uart     USART2    OK   baud=115200 frame=8N1
+ST led      GPIO_PA5  OK   set1=1 set0=0
+ST button   GPIO_PC13 OK   pressed=0
+ST pwm      TIM3      OK   start=OK period_us=20000 freq_hz=50
+ST servo_az TIM3_CH1  OK   range=0..180 test_deg=180 test_us=2000 reject_deg=181:ERANGE park_deg=90 park_us=1500
+ST servo_el TIM3_CH2  OK   range=0..90 test_deg=90 test_us=1500 reject_deg=91:ERANGE park_deg=0 park_us=1000
+ST ldr_tl   ADC1_IN0  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_tr   ADC1_IN1  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_bl   ADC1_IN4  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_br   ADC1_IN18 OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST oled     I2C1      OK   addr=0x3C probe=OK neighbour=0x3D:NACK clock_hz=103896 init_bytes=25 init=OK flush=OK
+ST sd       SPI1      OK   type=SDHC r7=000001AA ocr=0xC0FF8000 blocks=16384 mb=8 cid=OK mid=0x42 oid=CM pnm=WOKWI psn=0xFECAFECA clock_hz=12000000 rw_lba=16383 rw=OK mismatch=0 crc_err=0
+SELFTEST END ok=12 warn=0 fail=0
+INIT journal=OK lba=4097 off=0 cal=EID k=1024,1024,1024,1024
+READY t_ms=526
+OK period sense=50 oled=500
+STATS BEGIN t_ms=3534 fw=heliostat-lr4 src=39a63f54
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cli n=1 min_us=3580 avg_us=3580 max_us=3580
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=59 min_us=5356 avg_us=5361 max_us=5454
+STAT name=oled n=6 min_us=3695 avg_us=33134 max_us=123398
+STAT name=journal n=1 min_us=17810 avg_us=17810 max_us=17810
+STAT name=stream n=0 min_us=0 avg_us=0 max_us=0
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=1 min_us=1969 avg_us=1969 max_us=1969
+STAT name=uart_tx n=1 min_us=2537 avg_us=2537 max_us=2537
+JITTER name=sense period_us=50000 n=60 min_us=-2 max_us=3 missed=0 hist=59,0,0,0,0
+JITTER name=oled period_us=500000 n=6 min_us=851 max_us=1000 missed=0 hist=0,1,4,0,0
+JITTER name=journal period_us=10000000 n=0 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0
+OVERHEAD now_cyc=537 probe_pulse=1175 spin1000=86532 unit=cyc cyc_per_us=48
+LOAD last_pm=133 max_pm=274 windows=3
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=0 log_err=0 evt_lost=0
+STATS ENDOK period sense=20 oled=500
+STATS BEGIN t_ms=6736 fw=heliostat-lr4 src=39a63f54
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cli n=5 min_us=29 avg_us=742 max_us=3570
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=148 min_us=5356 avg_us=5360 max_us=5384
+STAT name=oled n=6 min_us=3698 avg_us=13605 max_us=23517
+STAT name=journal n=0 min_us=0 avg_us=0 max_us=0
+STAT name=stream n=0 min_us=0 avg_us=0 max_us=0
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=1 min_us=1093 avg_us=1093 max_us=1093
+STAT name=uart_tx n=1 min_us=2539 avg_us=2539 max_us=2539
+JITTER name=sense period_us=20000 n=153 min_us=-4 max_us=3 missed=0 hist=152,0,0,0,0
+JITTER name=oled period_us=500000 n=6 min_us=1000 max_us=1000 missed=0 hist=0,0,5,0,0
+JITTER name=journal period_us=10000000 n=0 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0
+OVERHEAD now_cyc=569 probe_pulse=1144 spin1000=86526 unit=cyc cyc_per_us=48
+LOAD last_pm=299 max_pm=383 windows=3
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=0 log_err=0 evt_lost=0
+STATS ENDOK period sense=10 oled=500
+STATS BEGIN t_ms=9926 fw=heliostat-lr4 src=39a63f54
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cli n=5 min_us=29 avg_us=747 max_us=3532
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=299 min_us=5350 avg_us=5359 max_us=5402
+STAT name=oled n=6 min_us=3698 avg_us=22961 max_us=40379
+STAT name=journal n=0 min_us=0 avg_us=0 max_us=0
+STAT name=stream n=0 min_us=0 avg_us=0 max_us=0
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=1 min_us=93 avg_us=93 max_us=93
+STAT name=uart_tx n=1 min_us=2548 avg_us=2548 max_us=2548
+JITTER name=sense period_us=10000 n=314 min_us=-35 max_us=35 missed=0 hist=313,0,0,0,0
+JITTER name=oled period_us=500000 n=6 min_us=406 max_us=6562 missed=0 hist=0,1,4,0,0
+JITTER name=journal period_us=10000000 n=0 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0
+OVERHEAD now_cyc=8727 probe_pulse=1175 spin1000=86532 unit=cyc cyc_per_us=48
+LOAD last_pm=577 max_pm=582 windows=3
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=0 log_err=0 evt_lost=0
+STATS ENDOK period sense=7 oled=500
+STATS BEGIN t_ms=13220 fw=heliostat-lr4 src=39a63f54
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cli n=1 min_us=3411 avg_us=3411 max_us=3411
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=429 min_us=5350 avg_us=5359 max_us=5494
+STAT name=oled n=6 min_us=14975 avg_us=59506 max_us=85052
+STAT name=journal n=1 min_us=91154 avg_us=91154 max_us=91154
+STAT name=stream n=0 min_us=0 avg_us=0 max_us=0
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=1 min_us=3768 avg_us=3768 max_us=3768
+STAT name=uart_tx n=1 min_us=2462 avg_us=2462 max_us=2462
+JITTER name=sense period_us=7000 n=476 min_us=-118 max_us=118 missed=0 hist=473,2,0,0,0
+JITTER name=oled period_us=500000 n=5 min_us=3972 max_us=4031 missed=0 hist=0,0,4,0,0
+JITTER name=journal period_us=10000000 n=1 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0
+OVERHEAD now_cyc=567 probe_pulse=1144 spin1000=625945 unit=cyc cyc_per_us=48
+LOAD last_pm=860 max_pm=860 windows=4
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=0 log_err=0 evt_lost=0
+STATS ENDOK period

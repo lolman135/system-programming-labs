@@ -1,0 +1,67 @@
+
+BOOT fw=heliostat-lr4 src=c1418854
+SELFTEST BEGIN fw=heliostat-lr4 sysclk_hz=48000000
+ST uart     USART2    OK   baud=115200 frame=8N1
+ST led      GPIO_PA5  OK   set1=1 set0=0
+ST button   GPIO_PC13 OK   pressed=0
+ST pwm      TIM3      OK   start=OK period_us=20000 freq_hz=50
+ST servo_az TIM3_CH1  OK   range=0..180 test_deg=180 test_us=2000 reject_deg=181:ERANGE park_deg=90 park_us=1500
+ST servo_el TIM3_CH2  OK   range=0..90 test_deg=90 test_us=1500 reject_deg=91:ERANGE park_deg=0 park_us=1000
+ST ldr_tl   ADC1_IN0  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_tr   ADC1_IN1  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_bl   ADC1_IN4  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_br   ADC1_IN18 OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST oled     I2C1      OK   addr=0x3C probe=OK neighbour=0x3D:NACK clock_hz=103896 init_bytes=25 init=OK flush=OK
+ST sd       SPI1      OK   type=SDHC r7=000001AA ocr=0xC0FF8000 blocks=16384 mb=8 cid=OK mid=0x42 oid=CM pnm=WOKWI psn=0xFECAFECA clock_hz=12000000 rw_lba=16383 rw=OK mismatch=0 crc_err=0
+SELFTEST END ok=12 warn=0 fail=0
+INIT journal=OK lba=4097 off=0 cal=EID k=1024,1024,1024,1024
+READY t_ms=526
+EVT BEGIN n=5 lost=0
+EVT t_us=3446 name=boot arg=0
+EVT t_us=526293 name=ready arg=0
+EVT t_us=633334 name=first_ldr arg=0
+EVT t_us=671101 name=log_write arg=0
+EVT t_us=1027357 name=cmd_rx arg=3
+EVT ENDOK stats reset t_ms=1055
+OK tasks reset t_ms=1058
+STATS BEGIN t_ms=11057 fw=heliostat-lr4 src=c1418854
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cli n=5 min_us=29 avg_us=1272 max_us=6232
+STAT name=button n=0 min_us=0 avg_us=0 max_us=0
+STAT name=sense n=100 min_us=5351 avg_us=5359 max_us=5385
+STAT name=oled n=20 min_us=3692 avg_us=12249 max_us=32147
+STAT name=journal n=1 min_us=23620 avg_us=23620 max_us=23620
+STAT name=stream n=0 min_us=0 avg_us=0 max_us=0
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cmd_latency n=2 min_us=74 avg_us=162 max_us=250
+STAT name=uart_tx n=2 min_us=2272 avg_us=2273 max_us=2275
+JITTER name=sense period_us=100000 n=100 min_us=-1 max_us=1 missed=0 hist=99,0,0,0,0
+JITTER name=oled period_us=500000 n=20 min_us=831 max_us=2000 missed=0 hist=0,2,17,0,0
+JITTER name=journal period_us=10000000 n=1 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0
+OVERHEAD now_cyc=537 probe_pulse=1175 spin1000=86532 unit=cyc cyc_per_us=48
+LOAD last_pm=77 max_pm=249 windows=10
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=0 btn_events=0 btn_ignored=0 moves=0 log_err=0 evt_lost=0
+STATS ENDEVT BEGIN n=9 lost=0
+EVT t_us=1053994 name=cmd_done arg=0
+EVT t_us=1054911 name=cmd_rx arg=11
+EVT t_us=1057806 name=cmd_done arg=0
+EVT t_us=1057834 name=cmd_rx arg=11
+EVT t_us=1061047 name=cmd_done arg=0
+EVT t_us=10550825 name=log_write arg=0
+EVT t_us=11057522 name=cmd_rx arg=5
+EVT t_us=11181573 name=cmd_done arg=0
+EVT t_us=11201795 name=cmd_rx arg=3
+EVT ENDMEM stack_used=280 stack_area=848 stack_free=568 ctx=3840 heap=5976
+TASKS BEGIN t_ms=11321 n=7 span_us=10262933
+TASK name=cli prio=3 run_us=173273 load_pm=16 stack_words=320 stack_free_min_words=76
+TASK name=button prio=5 run_us=0 load_pm=0 stack_words=160 stack_free_min_words=125
+TASK name=sense prio=4 run_us=572604 load_pm=55 stack_words=160 stack_free_min_words=108
+TASK name=oled prio=2 run_us=267301 load_pm=26 stack_words=160 stack_free_min_words=78
+TASK name=stream prio=2 run_us=0 load_pm=0 stack_words=160 stack_free_min_words=133
+TASK name=journal prio=1 run_us=18455 load_pm=1 stack_words=192 stack_free_min_words=59
+TASK name=IDLE prio=0 run_us=9241619 load_pm=900 stack_words=64 stack_free_min_words=43
+HEAP free=424 min_ever_free=424 total=6400
+TASKS END
+OS kernel=V11.3.3 port=GCC/ARM_CM0 heap=heap_4 tick_hz=1000 heap_total=6400 spi_lock=mutex tasks=7
+OS unit=cyc cyc_per_us=48 ctxsw_n=100 ctxsw_min=3949 ctxsw_avg=4053 ctxsw_max=5789 tick_n=178 tick_min=1163 tick_avg=1283 tick_max=2220 spi_wait_n=70 spi_wait_min=1115 spi_wait_avg=1177 spi_wait_max=2114 q_full=0 lock_timeouts=0
