@@ -2,14 +2,15 @@ import os
 import re
 import sys
 
-LAYERS = ["Interfaces", "Devices", "App", "Platform", "Core"]
+LAYERS = ["Interfaces", "Devices", "App", "Os", "Platform", "Core"]
 
 ALLOWED = {
     "Interfaces": {"Interfaces"},
     "Devices": {"Interfaces", "Devices"},
     "App": {"Interfaces", "Devices", "App"},
+    "Os": {"Interfaces", "Devices", "App", "Os", "RTOS"},
     "Platform": {"Interfaces", "Platform", "Core", "HAL"},
-    "Core": {"Interfaces", "Devices", "App", "Platform", "Core", "HAL"},
+    "Core": {"Interfaces", "Devices", "App", "Os", "Platform", "Core", "HAL", "RTOS"},
 }
 
 PORTABLE = {"Interfaces", "Devices", "App"}
@@ -36,6 +37,12 @@ def index_headers(fw):
             for name in os.listdir(d):
                 if name.endswith(".h"):
                     owner.setdefault(name, "HAL")
+    for base in ("Middlewares/FreeRTOS/include", "Middlewares/FreeRTOS/portable/GCC/ARM_CM0"):
+        d = os.path.join(fw, base)
+        if os.path.isdir(d):
+            for name in os.listdir(d):
+                if name.endswith(".h"):
+                    owner.setdefault(name, "RTOS")
     return owner
 
 

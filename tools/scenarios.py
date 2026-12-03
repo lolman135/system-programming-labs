@@ -54,11 +54,12 @@ def random_gaps(n, lo, hi, seed):
 
 
 def dump():
-    return cmd("stats", "STATS END") + delay(20) + cmd("evt", "EVT END") + delay(20) + cmd("mem", "stack_free") + delay(50)
+    return (cmd("stats", "STATS END") + delay(20) + cmd("evt", "EVT END") + delay(20) + cmd("mem", "stack_free") + delay(50)
+            + cmd("tasks") + delay(100) + cmd("os") + delay(100))
 
 
 def reset():
-    return cmd("stats reset", "OK stats reset")
+    return cmd("stats reset", "OK stats reset") + cmd("tasks reset")
 
 
 SCENARIOS = [
@@ -207,6 +208,54 @@ SCENARIOS = [
 ]
 
 
+def inversion(name, lock):
+    return {
+        "name": name,
+        "os": True,
+        "purpose": "7.2.1 priority inversion (%s): journal (prio 1) holds SPI during 'log fill', oled (prio 2) redraws every 50 ms, "
+                   "cli (prio 3) needs SPI for 'sd read'" % lock,
+        "channels": ["P_LONG", "P_TASK", "TRIG"],
+        "steps": reset() + cmd("period oled 50", "OK period") + cmd("stream on", "OK stream=1") + cmd("trig on", "OK trig=1")
+        + cmd("log fill 150") + delay(100) + sum([cmd("sd read 100", "crc_err=") + delay(120) for _ in range(20)], [])
+        + cmd("trig off", "OK trig=0") + [{"wait-serial": "log fill n=150"}] + cmd("stream off", "OK stream=0") + dump(),
+    }
+
+
+OS_SCENARIOS = [
+    inversion("os1_inversion_mutex", "mutex, default build"),
+    inversion("os1_inversion_binsem", "binary semaphore, -DOS_SPI_BINSEM"),
+    {
+        "name": "os2_stack_overflow",
+        "os": True,
+        "purpose": "7.2.2 stack overflow: stream task stack cut to 100 words (-DOS_STACK_STREAM=100), 'stream on' overflows it",
+        "timeout": 20000,
+        "steps": delay(300) + cmd("stream on") + [{"wait-serial": "FATAL stack overflow"}] + delay(50),
+    },
+    {
+        "name": "os3_starvation",
+        "os": True,
+        "purpose": "7.2.3 starvation: cli (prio 3) busy-spins 3 s in 'hog 3000', lower tasks (oled, stream, journal) starve, sense and button keep running",
+        "channels": ["P_TASK", "P_REACT", "TRIG"],
+        "steps": reset() + cmd("stream on", "OK stream=1") + lux(2000, 500, 2000, 500) + delay(1000) + cmd("trig on", "OK trig=1")
+        + cmd("hog 3000") + delay(1000) + press(1, 300) + [{"wait-serial": "OK hog"}] + cmd("trig off", "OK trig=0") + delay(1000)
+        + cmd("stream off", "OK stream=0") + dump(),
+    },
+    {
+        "name": "os4_queue_full",
+        "os": True,
+        "purpose": "7.2.4 queue exhaustion: 8 'log fill 30' in one burst, journal queue holds 4 requests, the rest are rejected",
+        "steps": reset() + [{"write-serial": "log fill 30\n" * 8}] + delay(8000) + dump(),
+    },
+    {
+        "name": "os5_heap_exhausted",
+        "os": True,
+        "purpose": "7.2.5 heap exhaustion: OS heap cut to 4096 B (-DOS_HEAP_SIZE=4096), task creation fails, malloc-failed hook",
+        "timeout": 20000,
+        "steps": [{"wait-serial": "FATAL malloc failed"}] + delay(50),
+    },
+]
+
+
 def yaml_value(v):
     if isinstance(v, str):
         return json.dumps(v)
@@ -225,9 +274,9 @@ def build_scenario(sc):
     return "\n".join(lines) + "\n"
 
 
-def run(sc, base, wokwi):
-    os.makedirs(LOG_DIR, exist_ok=True)
-    log = os.path.join(LOG_DIR, sc["name"] + ".log")
+def run(sc, base, wokwi, log_dir=LOG_DIR, vcd_dir=VCD_DIR, elf=None):
+    os.makedirs(log_dir, exist_ok=True)
+    log = os.path.join(log_dir, sc["name"] + ".log")
     diag = dict(sc, channels=sc.get("channels", ["TRIG"]))
     diag_path = os.path.join(ROOT, ".scenario-diagram.json")
     d = build_diagram(base, diag)
@@ -239,9 +288,11 @@ def run(sc, base, wokwi):
         scen = f.name
     cmdline = [wokwi, "--quiet", "--timeout", str(sc.get("timeout", 120000)), "--diagram-file", diag_path,
                "--scenario", scen, "--serial-log-file", log]
+    if elf:
+        cmdline += ["--elf", os.path.abspath(elf)]
     if "channels" in sc:
-        os.makedirs(VCD_DIR, exist_ok=True)
-        cmdline += ["--vcd-file", os.path.join(VCD_DIR, sc["name"] + ".vcd")]
+        os.makedirs(vcd_dir, exist_ok=True)
+        cmdline += ["--vcd-file", os.path.join(vcd_dir, sc["name"] + ".vcd")]
         meta = {
             "name": sc["name"],
             "purpose": sc["purpose"],
@@ -249,7 +300,7 @@ def run(sc, base, wokwi):
             "trigger": "level high on TRIG (PB10), set by 'trig on'",
             "timing": "simulated (Wokwi, Form B)",
         }
-        with open(os.path.join(VCD_DIR, sc["name"] + ".json"), "w") as f:
+        with open(os.path.join(vcd_dir, sc["name"] + ".json"), "w") as f:
             json.dump(meta, f, indent=2)
             f.write("\n")
     try:
@@ -265,10 +316,13 @@ def main():
     ap.add_argument("--wokwi", default=os.environ.get("WOKWI_CLI", "wokwi-cli"))
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--yaml", action="store_true")
+    ap.add_argument("--logs", default=LOG_DIR)
+    ap.add_argument("--vcd", default=VCD_DIR)
+    ap.add_argument("--elf")
     args = ap.parse_args()
-    selected = [s for s in SCENARIOS if not args.names or s["name"] in args.names]
+    selected = [s for s in SCENARIOS + OS_SCENARIOS if s["name"] in args.names or not args.names and not s.get("os")]
     if args.list:
-        for s in SCENARIOS:
+        for s in SCENARIOS + OS_SCENARIOS:
             print("%-22s %s" % (s["name"], s["purpose"]))
         return 0
     if args.yaml:
@@ -279,7 +333,7 @@ def main():
         base = json.load(f)
     failed = 0
     for sc in selected:
-        res = run(sc, base, args.wokwi)
+        res = run(sc, base, args.wokwi, args.logs, args.vcd, args.elf)
         ok = res.returncode == 0
         failed += 0 if ok else 1
         print("%-22s %s" % (sc["name"], "OK" if ok else "FAIL rc=%d" % res.returncode), flush=True)

@@ -33,16 +33,49 @@ def trace(ev, name, t0, t1, origin):
     return [(x - origin) / 1e6 for x in xs], ys
 
 
+def plot_long(a, names, ev):
+    starts = [t for t, _ in pulses(ev, "P_LONG")]
+    if not starts:
+        print("no P_LONG in", a.vcd)
+        return 1
+    tp = max(pulses(ev, "P_LONG"), key=lambda p: p[1])[0]
+    t0, t1 = tp - int(a.before * 1e6), tp + int(a.after * 1e6)
+    chans = [n for n in ("P_LONG", "P_TASK") if n in names]
+    fig, ax = plt.subplots(figsize=(11, 0.9 * len(chans) + 1.4))
+    for k, n in enumerate(chans):
+        y0 = (len(chans) - 1 - k) * 1.6
+        xs, ys = trace(ev, n, t0, t1, tp)
+        ax.step(xs, [y0 + v for v in ys], where="post", lw=1.0, color="#1f4e79")
+        ax.text(-a.before - 1, y0 + 0.4, n, ha="right", va="center", fontsize=10, family="monospace")
+    inside = [s for s, _ in pulses(ev, "P_TASK") if t0 <= s <= t1]
+    ax.axvline(0, color="#c00000", lw=0.8, ls="--")
+    ax.set_xlim(-a.before, a.after)
+    ax.set_ylim(-0.4, len(chans) * 1.6 + 0.6)
+    ax.set_yticks([])
+    ax.set_xlabel("ms від початку довгої операції (час симулятора Wokwi, форма B)")
+    ax.set_title("%s: P_TASK у вікні — %d імпульсів" % (os.path.basename(a.vcd), len(inside)), fontsize=11)
+    for s in ("top", "right", "left"):
+        ax.spines[s].set_visible(False)
+    fig.tight_layout()
+    out = a.out or a.vcd[:-4] + ".png"
+    fig.savefig(out, dpi=130)
+    print("wrote %s: %d P_TASK pulses in window" % (out, len(inside)))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("vcd")
     ap.add_argument("--press", type=int, default=-1, help="index of BTN press to centre on, -1 = slowest reaction")
     ap.add_argument("--before", type=float, default=20.0, help="ms before the press")
     ap.add_argument("--after", type=float, default=140.0, help="ms after the press")
+    ap.add_argument("--long", action="store_true", help="window around the first P_LONG rise of the longest operation, no press markers")
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
     names, ev = load_vcd(a.vcd)
     ev.sort()
+    if a.long:
+        return plot_long(a, names, ev)
     react = [t for t, _ in pulses(ev, "P_REACT")]
     presses = [(t, next((r for r in react if r >= t), None)) for t in edges(ev, "BTN", 0)]
     if not presses:
