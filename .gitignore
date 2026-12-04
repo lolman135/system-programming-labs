@@ -41,3 +41,8 @@ Drivers/CMSIS/Documentation/
 .capture-diagram.json
 .diagram.*.tmp.json
 tests/build/
+!docs/metrics/logs/*.log
+!docs/captures/lr3/*.vcd
+build-mem/
+.scenario-diagram.json
+__pycache__/

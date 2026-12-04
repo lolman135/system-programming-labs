@@ -1,9 +1,11 @@
 # Записи логічного аналізатора
 
-Форма B: компонент `wokwi-logic-analyzer`, 8 каналів, файли VCD. Кожен запис відтворюється однією командою:
+> **ЛР3.** Записи часових характеристик super loop лежать у [`lr3/`](lr3/) і створюються `make scenarios` (`tools/scenarios.py`), опис — у [`../baseline-lab4.md`](../baseline-lab4.md). Записи шин нижче зроблено прошивкою ЛР2: команд `cap <name>` у прошивці ЛР3 немає, тому `tools/captures.py` відтворює їх лише на тегу `lab2`.
+
+Форма B: компонент `wokwi-logic-analyzer`, 8 каналів, файли VCD. Кожен запис відтворюється однією командою (на тегу `lab2`):
 
 ```sh
-make captures                                  # усі записи
+python3 tools/captures.py                       # усі записи
 python3 tools/captures.py spi_sd_write-readback # один запис
 python3 tools/captures.py --list                # перелік
 ```

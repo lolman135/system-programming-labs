@@ -15,6 +15,18 @@ static uint32_t time_now(void *ctx)
   return v;
 }
 
+static uint32_t time_now_us(void *ctx)
+{
+  fake_time_t *t = ctx;
+  return t->now * 1000u;
+}
+
+static uint32_t time_now_cyc(void *ctx)
+{
+  fake_time_t *t = ctx;
+  return t->now * 1000u;
+}
+
 static void time_delay(void *ctx, uint32_t ms)
 {
   fake_time_t *t = ctx;
@@ -29,6 +41,9 @@ void fake_time_init(fake_time_t *t)
   t->port.ctx = t;
   t->port.now_ms = time_now;
   t->port.delay_ms = time_delay;
+  t->port.now_us = time_now_us;
+  t->port.now_cyc = time_now_cyc;
+  t->port.cyc_per_us = 1;
 }
 
 static fake_i2c_rec_t *i2c_rec(fake_i2c_t *b, char op, uint8_t addr)
@@ -375,7 +390,7 @@ static void command(fake_sd_t *s)
       if (src == NULL)
       {
         for (unsigned i = 0; i < 512u; i++)
-          blk[i] = (uint8_t)(i ^ lba);
+          blk[i] = s->blank ? 0u : (uint8_t)(i ^ lba);
         src = blk;
       }
       push(s, 0x00);

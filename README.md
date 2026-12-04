@@ -13,8 +13,10 @@ make check-deps   # перевірка правил залежностей мі�
 make flash        # запуск у Wokwi, очікування SELFTEST END без FAIL
 make sim-test     # сценарії tests/sim/*.yaml (самоперевірка, CLI, відгук LDR)
 make test         # хостові unit-тести + покриття (tests/build/coverage/index.html)
-make captures     # записи логічного аналізатора → docs/captures/*.vcd
-make decode       # декодування записів sigrok-cli → docs/captures/decoded/
+make scenarios    # сценарії вимірювань ЛР3 → docs/metrics/logs/, docs/captures/lr3/ (S="s1_idle x1_long_vs_periodic" — вибірково)
+make metrics      # зведення логів і VCD → docs/metrics/summary.md
+make mem          # пам'ять: секції, модулі, символи, -fstack-usage → docs/metrics/memory.md
+make decode       # декодування записів шин ЛР2 sigrok-cli → docs/captures/decoded/
 make monitor      # інтерактивна консоль (115200 8N1), команда help
 ```
 
@@ -23,7 +25,7 @@ make monitor      # інтерактивна консоль (115200 8N1), ком
 ```text
 docker/Dockerfile        тулчейн із зафіксованими версіями
 firmware/                Core (CubeMX) · Drivers (HAL) · Interfaces · Platform · Devices · App · build.mk
-tools/                   check_deps.py · captures.py · decode.py · vcd_tool.py
+tools/                   check_deps.py · scenarios.py · metrics.py · mem.py · captures.py · decode.py · vcd_tool.py
 tests/host/              хостові unit-тести (assert.h) і fake-шини
 tests/sim/               сценарії Wokwi
 docs/PRD.md              вимоги
@@ -32,5 +34,11 @@ docs/pinout.md           піни, адреси, живлення, шини, к�
 docs/architecture.md     шари, правила залежностей, CubeMX, версії, component diagram
 docs/captures/           VCD + UART-логи + параметри записів, decoded/, analysis.md
 docs/testing.md          хостові тести, покриття, тестові вектори з VCD
+docs/tasks.md            задачі super loop: період/подія, дедлайн, ISR, службові GPIO
+docs/metrics/            логи прогонів (logs/), summary.md, memory.md
+docs/captures/lr3/       записи аналізатора ЛР3 (кнопка, довгі операції)
+docs/limitations.md      реєстр обмежень super loop
+docs/baseline-lab4.md    базова лінія для ЛР4
+docs/lab3-report.md      звіт ЛР3
 diagram.json             схема Wokwi
 ```

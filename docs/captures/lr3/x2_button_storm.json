@@ -1,0 +1,28 @@
+{
+  "name": "x2_button_storm",
+  "purpose": "6.2.2 40 button presses (period 80 ms) during long journal writes and OLED redraws",
+  "channels": {
+    "D0": {
+      "signal": "BTN",
+      "pin": "nucleo:PC13"
+    },
+    "D1": {
+      "signal": "P_REACT",
+      "pin": "nucleo:PB15"
+    },
+    "D2": {
+      "signal": "P_LONG",
+      "pin": "nucleo:PB14"
+    },
+    "D3": {
+      "signal": "P_TASK",
+      "pin": "nucleo:PB13"
+    },
+    "D4": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": "level high on TRIG (PB10), set by 'trig on'",
+  "timing": "simulated (Wokwi, Form B)"
+}
