@@ -1,0 +1,100 @@
+
+BOOT fw=heliostat-lr4 src=39a63f54
+SELFTEST BEGIN fw=heliostat-lr4 sysclk_hz=48000000
+ST uart     USART2    OK   baud=115200 frame=8N1
+ST led      GPIO_PA5  OK   set1=1 set0=0
+ST button   GPIO_PC13 OK   pressed=0
+ST pwm      TIM3      OK   start=OK period_us=20000 freq_hz=50
+ST servo_az TIM3_CH1  OK   range=0..180 test_deg=180 test_us=2000 reject_deg=181:ERANGE park_deg=90 park_us=1500
+ST servo_el TIM3_CH2  OK   range=0..90 test_deg=90 test_us=1500 reject_deg=91:ERANGE park_deg=0 park_us=1000
+ST ldr_tl   ADC1_IN0  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_tr   ADC1_IN1  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_bl   ADC1_IN4  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_br   ADC1_IN18 OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST oled     I2C1      OK   addr=0x3C probe=OK neighbour=0x3D:NACK clock_hz=103896 init_bytes=25 init=OK flush=OK
+ST sd       SPI1      OK   type=SDHC r7=000001AA ocr=0xC0FF8000 blocks=16384 mb=8 cid=OK mid=0x42 oid=CM pnm=WOKWI psn=0xFECAFECA clock_hz=12000000 rw_lba=16383 rw=OK mismatch=0 crc_err=0
+SELFTEST END ok=12 warn=0 fail=0
+INIT journal=OK lba=4097 off=0 cal=EID k=1024,1024,1024,1024
+READY t_ms=526
+OK stats reset t_ms=529
+OK tasks reset t_ms=533
+OK stream=1DATA t_ms=538 mode=AUTO tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 az=90 el=0
+DATA t_ms=1539 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=170 el=0
+STATUS t_ms=2538 mode=AUTO az=180 el=0 tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 lux=2003,499,2003,499 ldr=OK oled=OK sd=OK log=1 fault=0
+DATA t_ms=2552 mode=AUTO tl=447 tr=1001 bl=447 br=1001 eh=601 ev=0 az=180 el=0
+DATA t_ms=3554 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=100 el=0
+STATUS t_ms=4540 mode=AUTO az=20 el=0 tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 lux=499,2003,499,2003 ldr=OK oled=OK sd=OK log=1 fault=0
+DATA t_ms=4555 mode=AUTO tl=1001 tr=447 bl=1001 br=447 eh=-601 ev=0 az=20 el=0
+DATA t_ms=5556 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=20 el=0
+EV mode=MANUAL t_ms=6542
+DATA t_ms=6557 mode=MANUAL tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=20 el=0STATUS t_ms=7043 mode=MANUAL az=20 el=0 tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 lux=499,499,2003,2003 ldr=OK oled=OK sd=OK log=2 fault=0
+DATA t_ms=7558 mode=MANUAL tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=20 el=0
+DATA t_ms=8559 mode=MANUAL tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=20 el=0
+EV mode=AUTO t_ms=9045
+DATA t_ms=9560 mode=AUTO tl=1001 tr=1001 bl=447 br=447 eh=0 ev=-601 az=20 el=0
+ERR oled lost status=TIMEOUT
+DATA t_ms=10561 mode=AUTO tl=534 tr=534 bl=1295 br=1295 eh=0 ev=666 az=20 el=80
+DATA t_ms=11562 mode=AUTO tl=534 tr=534 bl=1295 br=1295 eh=0 ev=666 az=20 el=90
+OK stream=0STATS BEGIN t_ms=12548 fw=heliostat-lr4 src=39a63f54
+STAT name=loop n=0 min_us=0 avg_us=0 max_us=0
+STAT name=cli n=32 min_us=28 avg_us=1689 max_us=14611
+STAT name=button n=2 min_us=2714 avg_us=2798 max_us=2881
+STAT name=sense n=120 min_us=5353 avg_us=5565 max_us=5718
+STAT name=oled n=19 min_us=6324 avg_us=36177 max_us=132404
+STAT name=journal n=4 min_us=17760 avg_us=19331 max_us=23773
+STAT name=stream n=12 min_us=8242 avg_us=12912 max_us=16336
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=2 min_us=129 avg_us=129 max_us=129
+STAT name=cmd_latency n=7 min_us=69 avg_us=439 max_us=2498
+STAT name=uart_tx n=25 min_us=1116 avg_us=7467 max_us=14238
+JITTER name=sense period_us=100000 n=120 min_us=-2 max_us=2 missed=0 hist=119,0,0,0,0
+JITTER name=oled period_us=500000 n=17 min_us=407 max_us=12270 missed=0 hist=0,4,10,2,0
+JITTER name=journal period_us=10000000 n=1 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0
+OVERHEAD now_cyc=539 probe_pulse=1175 spin1000=85560 unit=cyc cyc_per_us=48
+LOAD last_pm=65 max_pm=297 windows=12
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=2 btn_events=2 btn_ignored=0 moves=96 log_err=0 evt_lost=0
+STATS ENDEVT BEGIN n=31 lost=0
+EVT t_us=3446 name=boot arg=0
+EVT t_us=526276 name=ready arg=0
+EVT t_us=527025 name=cmd_rx arg=11
+EVT t_us=532451 name=cmd_done arg=0
+EVT t_us=532543 name=cmd_rx arg=11
+EVT t_us=535705 name=cmd_done arg=0
+EVT t_us=533413 name=cmd_rx arg=9
+EVT t_us=537457 name=cmd_done arg=0
+EVT t_us=633405 name=first_ldr arg=0
+EVT t_us=688058 name=log_write arg=0
+EVT t_us=2537983 name=cmd_rx arg=6
+EVT t_us=2552341 name=cmd_done arg=0
+EVT t_us=4540432 name=cmd_rx arg=6
+EVT t_us=4554737 name=cmd_done arg=0
+EVT t_us=6542532 name=mode arg=1
+EVT t_us=6542257 name=btn_irq arg=0
+EVT t_us=6542386 name=btn_react arg=1
+EVT t_us=6590419 name=log_write arg=0
+EVT t_us=7042877 name=cmd_rx arg=6
+EVT t_us=7057447 name=cmd_done arg=0
+EVT t_us=9045054 name=mode arg=0
+EVT t_us=9044756 name=btn_irq arg=0
+EVT t_us=9044885 name=btn_react arg=0
+EVT t_us=9097950 name=log_write arg=0
+EVT t_us=9584063 name=oled_lost arg=2
+EVT t_us=10550960 name=log_write arg=0
+EVT t_us=12545786 name=cmd_rx arg=10
+EVT t_us=12547460 name=cmd_done arg=0
+EVT t_us=12547856 name=cmd_rx arg=5
+EVT t_us=12676532 name=cmd_done arg=0
+EVT t_us=12696755 name=cmd_rx arg=3
+EVT ENDMEM stack_used=280 stack_area=848 stack_free=568 ctx=3840 heap=5976
+TASKS BEGIN t_ms=12898 n=7 span_us=12364948
+TASK name=cli prio=3 run_us=308684 load_pm=24 stack_words=320 stack_free_min_words=76
+TASK name=button prio=5 run_us=5908 load_pm=0 stack_words=160 stack_free_min_words=57
+TASK name=sense prio=4 run_us=708737 load_pm=57 stack_words=160 stack_free_min_words=106
+TASK name=oled prio=2 run_us=629675 load_pm=50 stack_words=160 stack_free_min_words=54
+TASK name=stream prio=2 run_us=102697 load_pm=8 stack_words=160 stack_free_min_words=33
+TASK name=journal prio=1 run_us=72970 load_pm=5 stack_words=192 stack_free_min_words=62
+TASK name=IDLE prio=0 run_us=10540968 load_pm=852 stack_words=64 stack_free_min_words=43
+HEAP free=424 min_ever_free=424 total=6400
+TASKS END
+OS kernel=V11.3.3 port=GCC/ARM_CM0 heap=heap_4 tick_hz=1000 heap_total=6400 spi_lock=mutex tasks=7
+OS unit=cyc cyc_per_us=48 ctxsw_n=100 ctxsw_min=3913 ctxsw_avg=4001 ctxsw_max=4896 tick_n=203 tick_min=1156 tick_avg=1287 tick_max=2940 spi_wait_n=78 spi_wait_min=1115 spi_wait_avg=1162 spi_wait_max=2038 q_full=0 lock_timeouts=0

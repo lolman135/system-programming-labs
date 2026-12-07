@@ -13,26 +13,37 @@ SZ := $(PREFIX)size
 MCU := -mcpu=cortex-m0plus -mthumb
 DEFS := -DUSE_HAL_DRIVER -DSTM32C031xx
 
+RTOS := Middlewares/FreeRTOS
+
 VENDOR_INC := \
   -isystem Drivers/STM32C0xx_HAL_Driver/Inc \
   -isystem Drivers/STM32C0xx_HAL_Driver/Inc/Legacy \
   -isystem Drivers/CMSIS/Device/ST/STM32C0xx/Include \
-  -isystem Drivers/CMSIS/Include
+  -isystem Drivers/CMSIS/Include \
+  -isystem $(RTOS)/include \
+  -isystem $(RTOS)/portable/GCC/ARM_CM0
 
 OWN_INC := \
   -ICore/Inc \
   -IInterfaces/Inc \
   -IDevices/Inc \
   -IPlatform/Inc \
-  -IApp/Inc
+  -IApp/Inc \
+  -IOs/Inc
 
-HAL_MODULES ?= hal hal_cortex hal_rcc hal_rcc_ex hal_gpio hal_dma hal_adc hal_i2c hal_i2c_ex hal_spi hal_tim hal_tim_ex hal_uart hal_uart_ex
+HAL_MODULES ?= hal hal_cortex
 
 VENDOR_SRC := \
   $(foreach m,$(HAL_MODULES),Drivers/STM32C0xx_HAL_Driver/Src/stm32c0xx_$(m).c) \
   Core/Src/system_stm32c0xx.c \
   Core/Src/sysmem.c \
-  Core/Src/syscalls.c
+  Core/Src/syscalls.c \
+  $(RTOS)/tasks.c \
+  $(RTOS)/list.c \
+  $(RTOS)/queue.c \
+  $(RTOS)/portable/GCC/ARM_CM0/port.c \
+  $(RTOS)/portable/GCC/ARM_CM0/portasm.c \
+  $(RTOS)/portable/MemMang/heap_4.c
 
 CUBE_SRC := \
   Core/Src/main.c \
@@ -49,7 +60,8 @@ OWN_SRC := \
   $(wildcard Interfaces/Src/*.c) \
   $(wildcard Devices/Src/*.c) \
   $(wildcard Platform/Src/*.c) \
-  $(wildcard App/Src/*.c)
+  $(wildcard App/Src/*.c) \
+  $(wildcard Os/Src/*.c)
 
 ASM_SRC := startup_stm32c031xx.s
 
@@ -86,6 +98,9 @@ $(STRICT_OBJ): $(BUILD_DIR)/%.o: %.c build.mk
 	@mkdir -p $(dir $@)
 	@echo "CC  $<"
 	$(Q)$(CC) -c $(BASE_CFLAGS) $(WARN_STRICT) $< -o $@
+
+$(BUILD_DIR)/$(RTOS)/portable/GCC/ARM_CM0/portasm.o $(BUILD_DIR)/$(RTOS)/portable/GCC/ARM_CM0/port.o: BASE_CFLAGS += -fno-lto
+$(call obj,$(filter $(RTOS)/%,$(VENDOR_SRC))): Os/Inc/FreeRTOSConfig.h
 
 $(BUILD_DIR)/App/Src/app.o: BASE_CFLAGS += -DAPP_FW_SRC=\"$(FW_SRC)\"
 $(BUILD_DIR)/App/Src/app.o: $(FW_INPUTS)

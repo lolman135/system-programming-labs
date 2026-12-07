@@ -144,11 +144,13 @@ static uint32_t sd_now(const sdcard_t *sd)
 static hw_status_t sd_wait_ready(sdcard_t *sd, uint32_t timeout_ms)
 {
   uint32_t start = sd_now(sd);
+  bool late;
   do
   {
+    late = sd_now(sd) - start >= timeout_ms;
     if (sd_byte(sd, 0xFF) == 0xFF)
       return HW_OK;
-  } while (sd_now(sd) - start < timeout_ms);
+  } while (!late);
   return HW_TIMEOUT;
 }
 
@@ -193,12 +195,14 @@ static hw_status_t sd_read_data(sdcard_t *sd, uint8_t *buf, uint32_t len)
 {
   uint32_t start = sd_now(sd);
   uint8_t token = 0xFF;
+  bool late;
   do
   {
+    late = sd_now(sd) - start >= SD_TOKEN_TIMEOUT_MS;
     token = sd_byte(sd, 0xFF);
     if (token != 0xFF)
       break;
-  } while (sd_now(sd) - start < SD_TOKEN_TIMEOUT_MS);
+  } while (!late);
   if (token == 0xFF)
     return HW_TIMEOUT;
   if (token != SD_TOKEN_START)
@@ -270,14 +274,16 @@ hw_status_t sd_init(sdcard_t *sd)
 
   sd->stage = SD_STAGE_ACMD41;
   uint32_t start = sd_now(sd);
+  bool late;
   do
   {
+    late = sd_now(sd) - start >= SD_ACMD41_TIMEOUT_MS;
     r1 = sd_acmd(sd, SD_ACMD_SEND_OP_COND, v1 ? 0u : SD_ACMD41_HCS);
     sd_deselect(sd);
     if (r1 == 0u || r1 > SD_R1_IDLE)
       break;
     sd->time->delay_ms(sd->time->ctx, 1);
-  } while (sd_now(sd) - start < SD_ACMD41_TIMEOUT_MS);
+  } while (!late);
   if (r1 != 0u)
     return r1 > SD_R1_IDLE && r1 != 0xFF ? HW_ERROR : HW_TIMEOUT;
 

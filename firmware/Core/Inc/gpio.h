@@ -39,6 +39,8 @@ extern "C" {
 void MX_GPIO_Init(void);
 
 /* USER CODE BEGIN Prototypes */
+void gpio_mode(GPIO_TypeDef *port, uint32_t pins, uint32_t mode);
+void gpio_af(GPIO_TypeDef *port, uint32_t pins, uint32_t af);
 
 /* USER CODE END Prototypes */
 

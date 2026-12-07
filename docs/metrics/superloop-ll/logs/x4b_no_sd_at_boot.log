@@ -1,0 +1,54 @@
+
+BOOT fw=heliostat-lr3 src=efeea505
+SELFTEST BEGIN fw=heliostat-lr3 sysclk_hz=48000000
+ST uart     USART2    OK   baud=115200 frame=8N1
+ST led      GPIO_PA5  OK   set1=1 set0=0
+ST button   GPIO_PC13 OK   pressed=0
+ST pwm      TIM3      OK   start=OK period_us=20000 freq_hz=50
+ST servo_az TIM3_CH1  OK   range=0..180 test_deg=180 test_us=2000 reject_deg=181:ERANGE park_deg=90 park_us=1500
+ST servo_el TIM3_CH2  OK   range=0..90 test_deg=90 test_us=1500 reject_deg=91:ERANGE park_deg=0 park_us=1000
+ST ldr_tl   ADC1_IN0  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_tr   ADC1_IN1  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_bl   ADC1_IN4  OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST ldr_br   ADC1_IN18 OK   status=OK raw=1001 mv=807 ohm=3237 lux=499
+ST oled     I2C1      OK   addr=0x3C probe=OK neighbour=0x3D:NACK clock_hz=103896 init_bytes=25 init=OK flush=OK
+ST sd       SPI1      FAIL init=TIMEOUT stage=cmd0 r1=0xFF
+SELFTEST END ok=11 warn=0 fail=1
+INIT journal=TIMEOUT lba=0 off=0 cal=ERROR k=1024,1024,1024,1024
+READY t_ms=265
+STATUS t_ms=3288 mode=AUTO az=90 el=0 tl=1001 tr=1001 bl=1001 br=1001 eh=0 ev=0 lux=499,499,499,499 ldr=OK oled=OK sd=TIMEOUT log=0 fault=0
+ERR log usage=log [fill <n>] journal=OFF
+EV mode=MANUAL t_ms=3306
+STATS BEGIN t_ms=4104 fw=heliostat-lr3 src=efeea505
+STAT name=loop n=19364 min_us=176 avg_us=198 max_us=101441
+STAT name=cli n=3 min_us=41 avg_us=6220 max_us=18565
+STAT name=button n=1 min_us=2702 avg_us=2702 max_us=2702
+STAT name=sense n=38 min_us=5102 avg_us=5186 max_us=5245
+STAT name=oled n=9 min_us=3642 avg_us=20678 max_us=101271
+STAT name=journal n=0 min_us=0 avg_us=0 max_us=0
+STAT name=stream n=0 min_us=0 avg_us=0 max_us=0
+STAT name=retry n=0 min_us=0 avg_us=0 max_us=0
+STAT name=btn_latency n=1 min_us=3146 avg_us=3146 max_us=3146
+STAT name=cmd_latency n=3 min_us=198 avg_us=11109 max_us=20811
+STAT name=uart_tx n=5 min_us=1345 avg_us=3915 max_us=6923
+JITTER name=sense period_us=100000 n=38 min_us=-3847 max_us=118 missed=0 hist=32,4,1,0,0
+JITTER name=oled period_us=500000 n=8 min_us=-116 max_us=2701 missed=0 hist=4,2,1,0,0
+JITTER name=journal period_us=10000000 n=0 min_us=0 max_us=0 missed=0 hist=0,0,0,0,0
+OVERHEAD now_cyc=548 probe_pulse=1147 spin1000=84660 unit=cyc cyc_per_us=48
+LOAD last_pm=107 max_pm=170 windows=3
+CNT rx_dropped=0 rx_overrun=0 eol_dropped=0 btn_edges=1 btn_events=1 btn_ignored=0 moves=0 log_err=0 evt_lost=0
+STATS ENDEVT BEGIN n=13 lost=0
+EVT t_us=2654 name=boot arg=0
+EVT t_us=265908 name=ready arg=0
+EVT t_us=374050 name=first_ldr arg=0
+EVT t_us=3267259 name=cmd_rx arg=6
+EVT t_us=3302265 name=cmd_done arg=0
+EVT t_us=3290063 name=cmd_rx arg=3
+EVT t_us=3306460 name=cmd_done arg=0
+EVT t_us=3306633 name=mode arg=1
+EVT t_us=3303431 name=btn_irq arg=0
+EVT t_us=3306577 name=btn_react arg=1
+EVT t_us=4103973 name=cmd_rx arg=5
+EVT t_us=4224098 name=cmd_done arg=0
+EVT t_us=4244349 name=cmd_rx arg=3
+EVT ENDMEM stack_used=1016 stack_area=7976 stack_free=6960 ctx=3848 heap=0

@@ -1,0 +1,20 @@
+{
+  "name": "os3_starvation",
+  "purpose": "7.2.3 starvation: cli (prio 3) busy-spins 3 s in 'hog 3000', lower tasks (oled, stream, journal) starve, sense and button keep running",
+  "channels": {
+    "D0": {
+      "signal": "P_TASK",
+      "pin": "nucleo:PB13"
+    },
+    "D1": {
+      "signal": "P_REACT",
+      "pin": "nucleo:PB15"
+    },
+    "D2": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": "level high on TRIG (PB10), set by 'trig on'",
+  "timing": "simulated (Wokwi, Form B)"
+}

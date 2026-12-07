@@ -7,8 +7,22 @@
 #include "hw_pwm.h"
 #include "hw_sys.h"
 
-#define APP_FW_NAME "heliostat-lr3"
+#define APP_FW_NAME "heliostat-lr4"
 
+typedef enum
+{
+  APP_REQ_OLED = 0,
+  APP_REQ_STREAM,
+  APP_REQ_LOG,
+  APP_REQ_FILL
+} app_req_t;
+
+typedef struct
+{
+  void *ctx;
+  bool (*post)(void *ctx, app_req_t req, uint32_t arg);
+  bool (*command)(void *ctx, int argc, char **argv);
+} app_os_t;
 
 typedef struct
 {
@@ -21,7 +35,6 @@ typedef struct
   const hw_board_t *board;
 } app_hw_t;
 
-void app_init(const app_hw_t *hw);
-void app_poll(void);
+void app_init(const app_hw_t *hw, const app_os_t *os);
 
 #endif

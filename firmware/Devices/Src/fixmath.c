@@ -58,3 +58,9 @@ uint32_t fix_exp2(int32_t q16, uint32_t *overflow)
   }
   return (uint32_t)v;
 }
+
+int64_t fix_div_s64(int64_t n, uint32_t d)
+{
+  uint64_t q = (n < 0 ? 0u - (uint64_t)n : (uint64_t)n) / d;
+  return n < 0 ? -(int64_t)q : (int64_t)q;
+}

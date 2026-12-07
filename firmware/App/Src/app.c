@@ -49,7 +49,40 @@ void app_out(app_ctx_t *c, const char *fmt, ...)
   size_t len = n < sizeof buf ? n : sizeof buf - 1u;
   uint32_t t0 = app_cyc(c);
   c->hw->con->write(c->hw->con->ctx, buf, len);
-  perf_add(&c->st[ST_TX], app_cyc(c) - t0);
+  app_stat(c, ST_TX, app_cyc(c) - t0);
+}
+
+void app_critical(const app_ctx_t *c, bool enter)
+{
+  c->hw->board->critical(c->hw->board->ctx, enter);
+}
+
+void app_stat(app_ctx_t *c, st_id_t id, uint32_t cyc)
+{
+  app_critical(c, true);
+  perf_add(&c->st[id], cyc);
+  app_critical(c, false);
+}
+
+bool app_request(app_ctx_t *c, app_req_t req, uint32_t arg)
+{
+  return c->os != NULL && c->os->post(c->os->ctx, req, arg);
+}
+
+void app_redraw(app_ctx_t *c)
+{
+  c->oled_force = true;
+  (void)app_request(c, APP_REQ_OLED, 0);
+}
+
+void app_load_window(app_ctx_t *c, uint32_t busy_us, uint32_t win_us)
+{
+  if (win_us == 0u)
+    return;
+  c->load_last_pm = (uint32_t)(((uint64_t)busy_us * 1000u) / win_us);
+  if (c->load_last_pm > c->load_max_pm)
+    c->load_max_pm = c->load_last_pm;
+  c->load_windows++;
 }
 
 void app_probe(const app_ctx_t *c, hw_pin_t pin, bool level)
@@ -59,16 +92,18 @@ void app_probe(const app_ctx_t *c, hw_pin_t pin, bool level)
 
 void app_evt(app_ctx_t *c, ev_id_t id, uint32_t t_us, uint16_t arg)
 {
+  app_critical(c, true);
   if (c->evt_count == APP_EVT_RING)
-  {
     c->evt_lost++;
-    return;
+  else
+  {
+    evt_t *e = &c->evt[(c->evt_head + c->evt_count) % APP_EVT_RING];
+    e->t_us = t_us;
+    e->id = (uint8_t)id;
+    e->arg = arg;
+    c->evt_count++;
   }
-  evt_t *e = &c->evt[(c->evt_head + c->evt_count) % APP_EVT_RING];
-  e->t_us = t_us;
-  e->id = (uint8_t)id;
-  e->arg = arg;
-  c->evt_count++;
+  app_critical(c, false);
 }
 
 void app_sample_ldr(app_ctx_t *c)
@@ -87,14 +122,21 @@ void app_park(app_ctx_t *c)
 
 void app_set_mode(app_ctx_t *c, track_mode_t m)
 {
-  if (m == c->mode)
+  app_critical(c, true);
+  bool same = m == c->mode;
+  if (!same)
+  {
+    c->mode = m;
+    c->night.armed = false;
+  }
+  app_critical(c, false);
+  if (same)
     return;
-  c->mode = m;
-  c->night.armed = false;
   if (m == MODE_NIGHT)
     app_park(c);
   c->log_now = true;
-  c->oled_force = true;
+  (void)app_request(c, APP_REQ_LOG, 0);
+  app_redraw(c);
   app_evt(c, EV_MODE, app_us(c), (uint16_t)m);
   app_out(c, "EV mode=%s t_ms=%" PRIu32 "\r\n", track_mode_str(m), app_now(c));
 }
@@ -137,9 +179,6 @@ void app_stats_reset(app_ctx_t *c)
   c->load_last_pm = 0;
   c->load_max_pm = 0;
   c->load_windows = 0;
-  c->win_busy = 0;
-  c->win_start = app_cyc(c);
-  c->t_loop_prev = 0;
   c->btn_ignored = 0;
 }
 
@@ -178,7 +217,7 @@ hw_status_t app_sd_rw_check(app_ctx_t *c, uint32_t lba, uint8_t seed, bool resto
 static void oled_render(app_ctx_t *c)
 {
   char row[SSD1306_COLS + 1u];
-  ssd1306_text(&c->oled, 0, 0, "HELIOSTAT LR3");
+  ssd1306_text(&c->oled, 0, 0, "HELIOSTAT LR4");
   fmt_buf(row, sizeof row, "MODE %-6s", track_mode_str(c->mode));
   ssd1306_text(&c->oled, 0, 1, row);
   fmt_buf(row, sizeof row, "AZ %3u   EL %3u", c->az.deg, c->el.deg);
@@ -213,7 +252,7 @@ static void sd_lost(app_ctx_t *c, hw_status_t st)
   app_out(c, "ERR sd lost status=%s\r\n", hw_status_str(st));
 }
 
-static bool task_cli(app_ctx_t *c)
+bool app_cli_step(app_ctx_t *c)
 {
   bool any = false;
   for (int ch = c->hw->con->getc(c->hw->con->ctx); ch >= 0; ch = c->hw->con->getc(c->hw->con->ctx))
@@ -224,7 +263,7 @@ static bool task_cli(app_ctx_t *c)
   return any;
 }
 
-static bool task_button(app_ctx_t *c)
+bool app_button_step(app_ctx_t *c)
 {
   uint32_t t_irq;
   if (!c->hw->board->button_event(c->hw->board->ctx, &t_irq))
@@ -268,14 +307,10 @@ static void track(app_ctx_t *c, uint32_t now)
     c->moves++;
 }
 
-static bool task_sense(app_ctx_t *c)
+void app_sense_step(app_ctx_t *c)
 {
   uint32_t now = app_now(c);
-  if (now - c->t_sense < c->per_sense)
-    return false;
-  c->t_sense += c->per_sense;
-  if (now - c->t_sense >= c->per_sense)
-    c->t_sense = now;
+  c->t_sense = now;
   app_probe(c, HW_PIN_PROBE_TASK, true);
   perf_jitter_mark(&c->jit[J_SENSE], app_us(c));
   app_sample_ldr(c);
@@ -286,10 +321,22 @@ static bool task_sense(app_ctx_t *c)
   }
   track(c, now);
   app_probe(c, HW_PIN_PROBE_TASK, false);
-  return true;
 }
 
-static bool task_oled(app_ctx_t *c)
+static uint32_t left_ms(uint32_t elapsed, uint32_t period)
+{
+  return elapsed >= period ? 0u : period - elapsed;
+}
+
+uint32_t app_oled_wait_ms(const app_ctx_t *c)
+{
+  uint32_t now = app_now(c);
+  if (!c->oled.ready)
+    return left_ms(now - c->t_oled_retry, APP_OLED_RETRY_MS);
+  return c->oled_force ? 0u : left_ms(now - c->t_oled, c->per_oled);
+}
+
+bool app_oled_step(app_ctx_t *c)
 {
   uint32_t now = app_now(c);
   if (!c->oled_force && now - c->t_oled < c->per_oled)
@@ -315,7 +362,40 @@ static bool task_oled(app_ctx_t *c)
   return true;
 }
 
-static bool task_log(app_ctx_t *c)
+uint32_t app_log_wait_ms(const app_ctx_t *c)
+{
+  uint32_t now = app_now(c);
+  uint32_t w = c->log_now ? 0u : left_ms(now - c->t_log, APP_LOG_PERIOD_MS);
+  if (!c->journal.ready)
+  {
+    uint32_t r = left_ms(now - c->t_sd_retry, APP_SD_RETRY_MS);
+    if (r < w)
+      w = r;
+  }
+  return w;
+}
+
+void app_log_fill(app_ctx_t *c, uint32_t n)
+{
+  uint32_t t0 = app_now(c);
+  app_probe(c, HW_PIN_PROBE_LONG, true);
+  uint32_t done = 0;
+  hw_status_t st = HW_OK;
+  while (done < n && st == HW_OK)
+  {
+    char line[JOURNAL_LINE_MAX];
+    uint16_t raw[LDR_COUNT] = { c->ldr[0].raw, c->ldr[1].raw, c->ldr[2].raw, c->ldr[3].raw };
+    size_t len = journal_format(line, sizeof line, app_now(c), track_mode_str(c->mode), c->az.deg, c->el.deg, raw);
+    st = journal_append(&c->journal, line, len);
+    if (st == HW_OK)
+      done++;
+  }
+  app_probe(c, HW_PIN_PROBE_LONG, false);
+  app_out(c, "%s log fill n=%" PRIu32 " status=%s ms=%" PRIu32 "\r\n", st == HW_OK ? "OK" : "ERR", done,
+          hw_status_str(st), app_now(c) - t0);
+}
+
+bool app_log_step(app_ctx_t *c)
 {
   uint32_t now = app_now(c);
   bool periodic = now - c->t_log >= APP_LOG_PERIOD_MS;
@@ -345,7 +425,12 @@ static bool task_log(app_ctx_t *c)
   return true;
 }
 
-static bool task_stream(app_ctx_t *c)
+uint32_t app_stream_wait_ms(const app_ctx_t *c)
+{
+  return c->stream ? left_ms(app_now(c) - c->t_stream, APP_STREAM_PERIOD_MS) : APP_WAIT_FOREVER;
+}
+
+bool app_stream_step(app_ctx_t *c)
 {
   uint32_t now = app_now(c);
   if (!c->stream || now - c->t_stream < APP_STREAM_PERIOD_MS)
@@ -357,41 +442,42 @@ static bool task_stream(app_ctx_t *c)
   return true;
 }
 
-static bool task_retry(app_ctx_t *c)
+bool app_oled_retry(app_ctx_t *c)
 {
   uint32_t now = app_now(c);
-  bool did = false;
-  if (!c->oled.ready && now - c->t_oled_retry >= APP_OLED_RETRY_MS)
+  if (c->oled.ready || now - c->t_oled_retry < APP_OLED_RETRY_MS)
+    return false;
+  c->t_oled_retry = now;
+  hw_status_t st = ssd1306_probe(&c->oled);
+  if (st == HW_OK)
+    st = ssd1306_init(&c->oled);
+  c->oled_st = st;
+  if (st == HW_OK)
   {
-    c->t_oled_retry = now;
-    did = true;
-    hw_status_t st = ssd1306_probe(&c->oled);
-    if (st == HW_OK)
-      st = ssd1306_init(&c->oled);
-    c->oled_st = st;
-    if (st == HW_OK)
-    {
-      c->oled_force = true;
-      app_evt(c, EV_OLED_BACK, app_us(c), 0);
-      app_out(c, "OK oled back\r\n");
-    }
+    c->oled_force = true;
+    app_evt(c, EV_OLED_BACK, app_us(c), 0);
+    app_out(c, "OK oled back\r\n");
   }
-  if (!c->journal.ready && now - c->t_sd_retry >= APP_SD_RETRY_MS)
+  return true;
+}
+
+bool app_sd_retry(app_ctx_t *c)
+{
+  uint32_t now = app_now(c);
+  if (c->journal.ready || now - c->t_sd_retry < APP_SD_RETRY_MS)
+    return false;
+  c->t_sd_retry = now;
+  hw_status_t st = sd_init(&c->sd);
+  if (st == HW_OK)
+    st = journal_open(&c->journal, &c->sd);
+  c->sd_st = st;
+  if (st == HW_OK)
   {
-    c->t_sd_retry = now;
-    did = true;
-    hw_status_t st = sd_init(&c->sd);
-    if (st == HW_OK)
-      st = journal_open(&c->journal, &c->sd);
-    c->sd_st = st;
-    if (st == HW_OK)
-    {
-      c->log_now = true;
-      app_evt(c, EV_SD_BACK, app_us(c), 0);
-      app_out(c, "OK sd back lba=%" PRIu32 "\r\n", c->journal.lba);
-    }
+    c->log_now = true;
+    app_evt(c, EV_SD_BACK, app_us(c), 0);
+    app_out(c, "OK sd back lba=%" PRIu32 "\r\n", c->journal.lba);
   }
-  return did;
+  return true;
 }
 
 static hw_status_t fi_xfer(void *p, const uint8_t *tx, uint8_t *rx, size_t len)
@@ -418,26 +504,11 @@ static uint32_t fi_clock(void *p, uint32_t hz)
   return c->hw->spi->set_clock(c->hw->spi->ctx, hz);
 }
 
-typedef bool (*task_fn_t)(app_ctx_t *c);
-
-static const struct
-{
-  st_id_t id;
-  task_fn_t fn;
-} tasks[] = {
-  { ST_CLI, task_cli },
-  { ST_BUTTON, task_button },
-  { ST_SENSE, task_sense },
-  { ST_OLED, task_oled },
-  { ST_LOG, task_log },
-  { ST_STREAM, task_stream },
-  { ST_RETRY, task_retry },
-};
-
-void app_init(const app_hw_t *hw)
+void app_init(const app_hw_t *hw, const app_os_t *os)
 {
   memset(&ctx, 0, sizeof ctx);
   ctx.hw = hw;
+  ctx.os = os;
   app_evt(&ctx, EV_BOOT, app_us(&ctx), 0);
   ctx.spi = (bus_spi_t){ .ctx = &ctx, .xfer = fi_xfer, .select = fi_select, .set_clock = fi_clock };
   ctx.oled_st = HW_ERROR;
@@ -474,32 +545,4 @@ void app_init(const app_hw_t *hw)
   app_stats_reset(&ctx);
   app_evt(&ctx, EV_READY, app_us(&ctx), 0);
   app_out(&ctx, "READY t_ms=%" PRIu32 "\r\n", now);
-}
-
-void app_poll(void)
-{
-  app_ctx_t *c = &ctx;
-  uint32_t t_loop = app_cyc(c);
-  if (c->t_loop_prev != 0u)
-    perf_add(&c->st[ST_LOOP], t_loop - c->t_loop_prev);
-  c->t_loop_prev = t_loop;
-  for (unsigned i = 0; i < sizeof tasks / sizeof tasks[0]; i++)
-  {
-    uint32_t t0 = app_cyc(c);
-    if (!tasks[i].fn(c))
-      continue;
-    uint32_t d = app_cyc(c) - t0;
-    perf_add(&c->st[tasks[i].id], d);
-    c->win_busy += d;
-  }
-  uint32_t win = app_cyc(c) - c->win_start;
-  if (win >= APP_LOAD_WINDOW_US * c->hw->time->cyc_per_us)
-  {
-    c->load_last_pm = (uint32_t)(((uint64_t)c->win_busy * 1000u) / win);
-    if (c->load_last_pm > c->load_max_pm)
-      c->load_max_pm = c->load_last_pm;
-    c->load_windows++;
-    c->win_busy = 0;
-    c->win_start = app_cyc(c);
-  }
 }

@@ -1,0 +1,24 @@
+{
+  "name": "x1_long_vs_periodic",
+  "purpose": "6.2.1 long op vs periodic task: 'log fill 100' (~2.5 s of SD writes) while sense runs at 100 ms",
+  "channels": {
+    "D0": {
+      "signal": "P_TASK",
+      "pin": "nucleo:PB13"
+    },
+    "D1": {
+      "signal": "P_LONG",
+      "pin": "nucleo:PB14"
+    },
+    "D2": {
+      "signal": "P_REACT",
+      "pin": "nucleo:PB15"
+    },
+    "D3": {
+      "signal": "TRIG",
+      "pin": "nucleo:PB10"
+    }
+  },
+  "trigger": "level high on TRIG (PB10), set by 'trig on'",
+  "timing": "simulated (Wokwi, Form B)"
+}

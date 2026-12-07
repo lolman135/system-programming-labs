@@ -32,58 +32,46 @@
 
 /* USER CODE END 1 */
 
-/** Configure pins as
-        * Analog
-        * Input
-        * Output
-        * EVENT_OUT
-        * EXTI
-*/
+void gpio_mode(GPIO_TypeDef *port, uint32_t pins, uint32_t mode)
+{
+  for (uint32_t pin = 1u; pin != 0u && pin <= pins; pin <<= 1)
+    if ((pins & pin) != 0u)
+      LL_GPIO_SetPinMode(port, pin, mode);
+}
+
+void gpio_af(GPIO_TypeDef *port, uint32_t pins, uint32_t af)
+{
+  for (uint32_t pin = 1u; pin != 0u && pin <= pins; pin <<= 1)
+  {
+    if ((pins & pin) == 0u)
+      continue;
+    if (pin < LL_GPIO_PIN_8)
+      LL_GPIO_SetAFPin_0_7(port, pin, af);
+    else
+      LL_GPIO_SetAFPin_8_15(port, pin, af);
+    LL_GPIO_SetPinMode(port, pin, LL_GPIO_MODE_ALTERNATE);
+  }
+}
+
 void MX_GPIO_Init(void)
 {
+  LL_IOP_GRP1_EnableClock(LL_IOP_GRP1_PERIPH_GPIOA | LL_IOP_GRP1_PERIPH_GPIOB | LL_IOP_GRP1_PERIPH_GPIOC);
 
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
+  LL_GPIO_ResetOutputPin(GPIOA, LD4_Pin | ADC_MARK_Pin);
+  LL_GPIO_SetOutputPin(SD_CS_GPIO_Port, SD_CS_Pin);
+  LL_GPIO_ResetOutputPin(GPIOB, DBG_TRIG_Pin | PROBE_TASK_Pin | PROBE_LONG_Pin | PROBE_REACT_Pin);
 
-  /* GPIO Ports Clock Enable */
-  __HAL_RCC_GPIOC_CLK_ENABLE();
-  __HAL_RCC_GPIOA_CLK_ENABLE();
-  __HAL_RCC_GPIOB_CLK_ENABLE();
+  LL_GPIO_SetPinPull(B1_GPIO_Port, B1_Pin, LL_GPIO_PULL_UP);
+  LL_GPIO_SetPinMode(B1_GPIO_Port, B1_Pin, LL_GPIO_MODE_INPUT);
+  LL_EXTI_SetEXTISource(LL_EXTI_CONFIG_PORTC, LL_EXTI_CONFIG_LINE13);
+  LL_EXTI_EnableFallingTrig_0_31(LL_EXTI_LINE_13);
+  LL_EXTI_EnableIT_0_31(LL_EXTI_LINE_13);
 
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, LD4_Pin|ADC_MARK_Pin, GPIO_PIN_RESET);
+  gpio_mode(GPIOA, LD4_Pin | ADC_MARK_Pin, LL_GPIO_MODE_OUTPUT);
+  gpio_mode(GPIOB, SD_CS_Pin | DBG_TRIG_Pin | PROBE_TASK_Pin | PROBE_LONG_Pin | PROBE_REACT_Pin, LL_GPIO_MODE_OUTPUT);
 
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(SD_CS_GPIO_Port, SD_CS_Pin, GPIO_PIN_SET);
-
-  /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, DBG_TRIG_Pin|PROBE_TASK_Pin|PROBE_LONG_Pin|PROBE_REACT_Pin, GPIO_PIN_RESET);
-
-  /*Configure GPIO pin : B1_Pin */
-  GPIO_InitStruct.Pin = B1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
-  GPIO_InitStruct.Pull = GPIO_PULLUP;
-  HAL_GPIO_Init(B1_GPIO_Port, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : LD4_Pin ADC_MARK_Pin */
-  GPIO_InitStruct.Pin = LD4_Pin|ADC_MARK_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : SD_CS_Pin DBG_TRIG_Pin PROBE_TASK_Pin PROBE_LONG_Pin
-                           PROBE_REACT_Pin */
-  GPIO_InitStruct.Pin = SD_CS_Pin|DBG_TRIG_Pin|PROBE_TASK_Pin|PROBE_LONG_Pin
-                          |PROBE_REACT_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
-
-  /* EXTI interrupt init*/
-  HAL_NVIC_SetPriority(EXTI4_15_IRQn, 1, 0);
-  HAL_NVIC_EnableIRQ(EXTI4_15_IRQn);
-
+  NVIC_SetPriority(EXTI4_15_IRQn, 1);
+  NVIC_EnableIRQ(EXTI4_15_IRQn);
 }
 
 /* USER CODE BEGIN 2 */

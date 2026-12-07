@@ -9,7 +9,9 @@ firmware/
 ├── Interfaces/   контракти доступу до заліза: bus_i2c, bus_spi, hw_adc, hw_pwm, hw_sys, hw_status
 ├── Platform/     реалізація контрактів над HAL; board.h — єдине місце знань про плату
 ├── Devices/      драйвери пристроїв: ssd1306, sdcard, servo, ldr (+ fixmath, font5x7)
-├── App/          прикладна логіка: super loop і задачі, стеження, журнал, CLI, самоперевірка, вимірювання (perf)
+├── App/          прикладна логіка: кроки задач, стеження, журнал, CLI, самоперевірка, вимірювання (perf)
+├── Os/           ЛР4: задачі FreeRTOS, мютекси шин, черга журналу, хуки, FreeRTOSConfig.h, команди tasks/os/hog
+├── Middlewares/FreeRTOS/  FreeRTOS-Kernel V11.3.3 (git submodule, не редагується)
 ├── build.mk      збірка (замість згенерованого Makefile)
 └── firmware.ioc  конфігурація CubeMX — джерело пінів і периферії
 tools/            check_deps.py, scenarios.py, metrics.py, mem.py, captures.py, vcd_tool.py
@@ -23,19 +25,21 @@ tests/sim/        сценарії Wokwi (make sim-test)
 | **Interfaces** | типи `bus_i2c_t`, `bus_spi_t`, `hw_adc_t`, `hw_pwm_t`, `hw_time_t`, `hw_console_t`, `hw_board_t`, `hw_status_t` | лише `<stdint.h>`, `<stddef.h>`, `<stdbool.h>` | HAL, плату, пристрої |
 | **Platform** | реалізує інтерфейси над HAL; знає хендли (`hi2c1`, `hspi1`…), канали ADC/TIM, таймаути, обхід особливостей Wokwi | HAL, Core/Inc, Interfaces | Devices, App |
 | **Devices** | протоколи пристроїв: команди SSD1306, SD SPI-mode, кут→імпульс, ADC→lux | Interfaces | HAL, номери пінів, App |
-| **App** | super loop і задачі ([`tasks.md`](tasks.md)), стеження і нічний автомат (`track`), журнал на SD (`journal`), вимірювання (`perf`), CLI, самоперевірка, OLED-екран | Interfaces, Devices | HAL, Platform, піни |
+| **App** | кроки задач ([`tasks.md`](tasks.md)), стеження і нічний автомат (`track`), журнал на SD (`journal`), вимірювання (`perf`), CLI, самоперевірка, OLED-екран; з ОС говорить через `app_os_t` | Interfaces, Devices | HAL, Platform, піни, FreeRTOS |
+| **Os** (ЛР4) | задачі, пріоритети, синхронізація, обгортки `app_hw_t` під мютексами, хуки ядра, вимірювання ОС ([`rtos-design.md`](rtos-design.md)) | App, Devices, Interfaces, FreeRTOS | HAL, Platform, піни |
 
 ## 2. Правила залежностей
 
 Дозволені напрямки `#include` (рядок → стовпець):
 
-| з \ до | Interfaces | Devices | App | Platform | Core | HAL | `<std>` |
-|---|---|---|---|---|---|---|---|
-| Interfaces | + | | | | | | обмежений список |
-| Devices | + | + | | | | | обмежений список |
-| App | + | + | + | | | | обмежений список |
-| Platform | + | | | + | + | + | будь-які |
-| Core | + | + | + | + | + | + | будь-які |
+| з \ до | Interfaces | Devices | App | Os | FreeRTOS | Platform | Core | HAL | `<std>` |
+|---|---|---|---|---|---|---|---|---|---|
+| Interfaces | + | | | | | | | | обмежений список |
+| Devices | + | + | | | | | | | обмежений список |
+| App | + | + | + | | | | | | обмежений список |
+| Os | + | + | + | + | + | | | | будь-які |
+| Platform | + | | | | | + | + | + | будь-які |
+| Core | + | + | + | + | + | + | + | + | будь-які |
 
 Обмежений список стандартних заголовків для переносних шарів (Interfaces, Devices, App): `stdint.h`, `stddef.h`, `stdbool.h`, `stdarg.h`, `string.h`, `inttypes.h`, `limits.h`. Навіть `stdio.h` заборонено. Причина практична: `printf`/`snprintf` разом із FILE-обв'язкою newlib займають ~5–8 KB з 32 KB flash (див. журнал проблем). Замість них використовується `App/Src/fmt.c`.
 
@@ -51,8 +55,9 @@ tests/sim/        сценарії Wokwi (make sim-test)
 Граф залежностей, який зараз видає `check_deps.py`:
 ```text
 App -> Devices, App -> Interfaces, Devices -> Interfaces,
+Os -> App, Os -> RTOS,
 Platform -> Core, Platform -> Interfaces,
-Core -> App, Core -> Platform, Core -> HAL
+Core -> HAL, Core -> Os, Core -> Platform
 ```
 
 ## 3. Доступ драйвера до шини
@@ -116,11 +121,14 @@ Devices і App не містять жодного номера піна чи к�
 | Тестовий фреймворк | немає: `assert.h` + макроси `tests/host/check.h` | у репозиторії |
 | Базовий образ | `ubuntu:22.04` | `docker/Dockerfile` |
 | Wokwi CLI | 0.28.0 | використовується локально та в CI (інсталятор Wokwi) |
-| Сторонні бібліотеки | немає | FatFs свідомо не підключено у ЛР2: SD працює сирими блоками |
+| FreeRTOS-Kernel | V11.3.3 | git submodule `firmware/Middlewares/FreeRTOS` (CI: `submodules: true`) |
+| Інші сторонні бібліотеки | немає | FatFs свідомо не підключено у ЛР2: SD працює сирими блоками |
 
 Невикористані частини CMSIS (DSP, NN, RTOS) виключено в `.gitignore`.
 
 ## 7. Модулі HAL
+
+У ЛР4 ініціалізацію і драйвери Platform переписано на LL/регістри, щоб звільнити місце під ядро. Компілюються лише `hal` (`HAL_Init`, `HAL_Delay`, `HAL_GetTick`, `HAL_IncTick`, `HAL_SetTickFreq`) і `hal_cortex` (`HAL_SYSTICK_Config`); `HAL_MODULES` у `build.mk`. Таблиця нижче описує стан ЛР2–ЛР3.
 
 У `stm32c0xx_hal_conf.h` (генерується CubeMX) увімкнено ADC, I2C, SPI, TIM, UART, GPIO, EXTI, DMA, RCC, FLASH, PWR, CORTEX. Заголовки потрібні всі: типи DMA входять у хендли ADC/I2C/SPI/UART, а макроси FLASH і PWR використовують RCC і MspInit. Компілюються ж лише `.c`-файли, без яких прошивка не лінкується. Це перевірено експериментом: кожен модуль по черзі прибирали зі збірки.
 
@@ -143,13 +151,15 @@ Devices і App не містять жодного номера піна чи к�
 - Власний код і Core: `-Wall -Wextra -Werror`. Збірка без жодного попередження.
 - Вендорський код (`Drivers/`, `system_stm32c0xx.c`, `syscalls.c`, `sysmem.c`): `-Wall -Wextra` з точковим придушенням `-Wno-unused-parameter -Wno-sign-compare -Wno-missing-field-initializers`. Заголовки HAL і CMSIS підключено через `-isystem`, тож їхні попередження не потрапляють у власний код.
 - `-Os -flto -ffunction-sections -fdata-sections -Wl,--gc-sections`, newlib-nano.
-- Поточний розмір: **FLASH 28 232 / 32 768 B (86 %)**, **RAM 4 664 / 12 288 B (38 %)**, з них кадровий буфер SSD1306 — 1 KB, два буфери блоків SD — 1 KB.
+- Поточний розмір (ЛР4, FreeRTOS): **FLASH 32 684 / 32 768 B (99.74 %)**, **RAM 12 208 / 12 288 B (99.35 %, з резервом MSP 768 B)**, з них купа ОС 6 400 B, кадровий буфер SSD1306 — 1 KB, буфери блоків SD — 1.5 KB. Ядро FreeRTOS компілюється з `-Wall -Wextra` як вендорський код, `port.c`/`portasm.c` — без LTO.
 
 ## 9. Виконання
 
-`main()` → `MX_*_Init()` → `platform_init()` → `app_init(&hw)` (самоперевірка) → нескінченний `app_poll()`.
+ЛР4: `main()` → `MX_*_Init()` → `platform_init()` → `os_start(&hw)`: об'єкти ОС, задача `cli`, `vTaskStartScheduler()`. `cli` виконує `app_init()` (самоперевірка) і створює решту задач ([`rtos-design.md`](rtos-design.md)).
 
-`app_poll()` — кооперативний розклад без RTOS:
+ЛР2–ЛР3: `main()` → `MX_*_Init()` → `platform_init()` → `app_init(&hw)` (самоперевірка) → нескінченний `app_poll()`.
+
+`app_poll()` — кооперативний розклад без RTOS (ЛР3):
 
 | Задача | Період | Вимога PRD |
 |---|---|---|

@@ -46,3 +46,17 @@ tests/build/
 build-mem/
 .scenario-diagram.json
 __pycache__/
+!docs/metrics/lab3-fw/firmware.elf
+!docs/metrics/lab3-fw/firmware.map
+!docs/metrics/superloop-ll/firmware.elf
+!docs/metrics/superloop-ll/firmware.map
+!docs/metrics/superloop-ll/logs/*.log
+!docs/captures/superloop-ll/*.vcd
+build-*/
+!docs/metrics/rtos/firmware.elf
+!docs/metrics/rtos/firmware.map
+!docs/metrics/rtos/logs/*.log
+!docs/metrics/rtos-os/logs/*.log
+!docs/metrics/rtos-tick100/logs/*.log
+!docs/captures/rtos/*.vcd
+!docs/captures/rtos-os/*.vcd

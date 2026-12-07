@@ -55,12 +55,22 @@ static void exp2_log2_roundtrip(void)
   }
 }
 
+static void div_s64_truncates(void)
+{
+  static const int64_t n[] = { 0, 7, -7, 1000, -1000, 999, -999, INT64_MAX, -INT64_MAX, (int64_t)INT32_MIN * 1000 };
+  static const uint32_t d[] = { 1, 3, 7, 1000, UINT32_MAX };
+  for (unsigned i = 0; i < sizeof n / sizeof n[0]; i++)
+    for (unsigned j = 0; j < sizeof d / sizeof d[0]; j++)
+      CHECK_EQ(fix_div_s64(n[i], d[j]), n[i] / (int64_t)d[j]);
+}
+
 void suite_fixmath(void)
 {
   RUN(log2_exact_powers);
   RUN(log2_accuracy);
   RUN(exp2_values);
   RUN(exp2_log2_roundtrip);
+  RUN(div_s64_truncates);
 }
 
 static double model_ohm(double lux)
